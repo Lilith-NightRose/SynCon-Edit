@@ -829,18 +829,18 @@ export function EditorContent() {
                           <span className="text-sm font-light text-white">
                             {indexContent.prompt_id ? `Prompt ID ${indexContent.prompt_id}`:''}
                           </span>
-
+                          <span className="ml-auto">
                           <AnimatePresence>
                             {showSaveButton && (
                             <motion.span 
                               initial={{ opacity: 0, y: 20 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: 20 }}
-                              className="ml-auto"
+                              className=""
                               >
                               <Button 
                                 onClick={handleSave} 
-                                className="bg-primary hover:bg-primary/90 shadow-lg gap-2"
+                                className="bg-primary hover:bg-primary/90 shadow-lg gap-2 pr-4"
                                 >
                               <Save className="w-4 h-4" />
                               Save Changes
@@ -852,11 +852,12 @@ export function EditorContent() {
                             variant="ghost"
                             size="icon"
                             onClick={() => setShowMetaPanel(!showMetaPanel)}
-                            className="h-6 w-6 ml-auto text-white/50 hover:text-primary hover:bg-primary/10 ml-auto"
+                            className="h-6 w-6 ml-auto text-white/50 hover:text-primary hover:bg-primary/10"
                             title="Metadata panel"
                           >
                             <Settings2 className="h-4 w-4" />
                           </Button>
+                          </span>
                           </CardTitle>
                       </CardHeader>
                       <CardContent className="p-0">
