@@ -41,6 +41,7 @@ export function EditorContent() {
     if (role === roleA) return { bg: 'rgba(107, 114, 128, 0.1)', text: 'text-gray-400', Icon: User };
     return { bg: 'rgba(245, 158, 11, 0.1)', text: 'text-amber-400', Icon: MessageSquare };
   };
+  const indexContent = selectedIndex !== null && jsonlData[selectedIndex] ? jsonlData[selectedIndex]: null;
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -804,12 +805,19 @@ export function EditorContent() {
                   >
                     <Card className="border border-white/10 bg-[#1a1a1a]">
                       <CardHeader className="bg-[#1a1a1a] sticky top-0 z-10 border-b border-white/10">
-                        <CardTitle className="text-lg font-medium text-white">Entry {selectedIndex + 1}</CardTitle>
+                        <CardTitle className="text-white">
+                          <span className='text-lg font-medium pr-4'>
+                            Entry {selectedIndex + 1}
+                          </span>
+                          <span className="text-sm font-light text-white">
+                            {indexContent.prompt_id ? `Prompt ID ${indexContent.prompt_id}`:''}
+                          </span>
+                          </CardTitle>
                       </CardHeader>
                       <CardContent className="p-0">
                         <Reorder.Group
                           axis="y"
-                          values={jsonlData[selectedIndex].messages}
+                          values={indexContent.messages}
                           onReorder={(newOrder) => {
                             const newData = [...jsonlData];
                             newData[selectedIndex].messages = newOrder;
@@ -819,7 +827,7 @@ export function EditorContent() {
                           }}
                           className="divide-y divide-white/10"
                         >
-                          {jsonlData[selectedIndex].messages.map((msg: any, msgIndex: number) => (
+                          {indexContent.messages.map((msg: any, msgIndex: number) => (
                             <motion.div key={msg.id}>
                               {msgIndex === 0 && (
                                 <div className="flex justify-center gap-2 py-2 -mt-2">
