@@ -113,7 +113,10 @@
     },
     "domain": {
       "type": "string",
-      "description": ""
+      "description": "",
+      "enum": [
+        "chat", "code", "tool_use"
+      ]
     },
     "complexity_band": {
       "type": [
