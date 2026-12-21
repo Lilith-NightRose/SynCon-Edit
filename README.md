@@ -1,5 +1,7 @@
 # JSONL Training Data Editor
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 A powerful tool for managing, editing, and preparing AI training datasets in JSONL format. Perfect for conversation data and DPO dataset preparation.
 
 ## About
@@ -56,7 +58,7 @@ While this project serves specific needs in AI training data preparation, we're 
 
 ## License
 
-MIT License - Feel free to use, modify, and distribute this software. This project is licensed under the permissive MIT License, allowing you to use the code for any purpose, including commercial applications, as long as you include the original copyright notice.
+Modifications and original additions by TreeholeHK in this repository are licensed under the [MIT + NO CLAUDE License (`MITNC-1.0`)](LICENSE) (`LicenseRef-MITNC-1.0`). Original upstream code from [`baryhuang/openai-trainingset-editor`](https://github.com/baryhuang/openai-trainingset-editor) remains under the MIT License — see [LICENSE](LICENSE) for full terms and upstream notices.
 
 ---
 
