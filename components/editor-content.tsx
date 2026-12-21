@@ -503,7 +503,7 @@ export function EditorContent() {
   }, []);
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-7xl mx-auto">
       <div className="flex flex-1 h-screen overflow-hidden bg-[#111111]">
         {/* Left sidebar */}
         {jsonlData.length > 0 && (
