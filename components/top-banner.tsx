@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 
 export function TopBanner() {
-  const [showBanner, setShowBanner] = useState(true)
+  const [showBanner, setShowBanner] = useState(false)
   
   const onCloseBanner = () => {
     setShowBanner(false)
