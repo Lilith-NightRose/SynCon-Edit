@@ -452,7 +452,6 @@ export function EditorContent() {
               className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/50 transition-colors"
             />
           </motion.div>
-
           {/* Main content area */}
           <div className="flex-1 overflow-auto">
             <div className="p-6">
@@ -470,6 +469,7 @@ export function EditorContent() {
           </div>
         </div>
       </div>
+  
     );
   }
 
@@ -909,7 +909,7 @@ export function EditorContent() {
                                   <Textarea
                                     value={msg.content}
                                     onChange={(e) => handleInputChange(msg.id, e.target.value)}
-                                    className={`w-full min-h-[100px] resize-y bg-[#1f1f1f] text-white/90 border-white/20 rounded-lg transition-all focus:border-primary focus:ring-1 focus:ring-primary ${
+                                    className={`w-full min-h-[200px] resize-y bg-[#1f1f1f] text-white/90 border-white/20 rounded-lg transition-all focus:border-primary focus:ring-1 focus:ring-primary ${
                                       dirtyFields[msg.id] ? 'border-amber-500 focus:border-amber-500 focus:ring-amber-500' : ''
                                     }`}
                                     placeholder={`Enter ${msg.role}'s message...`}
