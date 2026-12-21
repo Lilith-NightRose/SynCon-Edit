@@ -29,7 +29,7 @@ export function EditorContent() {
   const [isUnrecognizedFormat, setIsUnrecognizedFormat] = useState(false);
   const [rawJsonlContent, setRawJsonlContent] = useState<string>('');
   const [showSystemDialog, setShowSystemDialog] = useState(false);
-  const [showMetaPanel, setShowMetaPanel] = useState(false);
+  const [showMetaPanel, setShowMetaPanel] = useState(true);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [systemMessage, setSystemMessage] = useState('');
   const [preferences, setPreferences] = useState<{[key: number]: 'chosen' | 'rejected'}>({});
@@ -51,7 +51,6 @@ export function EditorContent() {
     newData[selectedIndex] = { ...newData[selectedIndex], ...formData };
     setJsonlData(newData);
     setShowSaveButton(true);
-    setShowMetaPanel(false);
   };
 
   useEffect(() => {
@@ -481,7 +480,7 @@ export function EditorContent() {
           </div>
           {showMetaPanel && indexContent && (
           <MetadataPanel content={indexContent} onApply={applyMetadata}
-            onClose={() => setShowMetaPanel(false)} />
+            onClose={() => setShowMetaPanel(false)} key={indexContent.prompt_id} />
           )}
         </div>
       </div>
@@ -827,7 +826,6 @@ export function EditorContent() {
                           <span className="text-sm font-light text-white">
                             {indexContent.prompt_id ? `Prompt ID ${indexContent.prompt_id}`:''}
                           </span>
-                          {/*
                           <Button
                             variant="ghost"
                             size="icon"
@@ -835,10 +833,8 @@ export function EditorContent() {
                             className="h-6 w-6 ml-auto text-white/50 hover:text-primary hover:bg-primary/10"
                             title="Metadata panel"
                           >
-                      
                             <Settings2 className="h-4 w-4" />
                           </Button>
-                             */}
                           </CardTitle>
                       </CardHeader>
                       <CardContent className="p-0">
@@ -1045,7 +1041,10 @@ export function EditorContent() {
             </div>
           )}
         </div>
-          <MetadataPanel content={indexContent} />
+            {showMetaPanel && indexContent && (
+          <MetadataPanel content={indexContent} onApply={applyMetadata}
+            onClose={() => setShowMetaPanel(false)} key={indexContent.prompt_id}/>
+        )}
       </div>
 
       <AnimatePresence>

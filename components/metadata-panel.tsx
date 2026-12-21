@@ -104,7 +104,7 @@ export function MetadataPanel({ content, onApply, onClose }: {
 }) {
   const [draft, setDraft] = useState<any>(content)
   return (
-    <div className="h-full w-[380px] border-l border-white/10 bg-[#1a1a1a] flex flex-col">
+    <div className="h-full w-[420px] border-l border-white/10 bg-[#1a1a1a] flex flex-col">
       <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0">
         <h3 className="text-sm font-semibold text-white/90">Metadata</h3>
         <Button variant="ghost" size="icon" onClick={onClose}
