@@ -844,13 +844,13 @@ export function EditorContent() {
                               initial={{ opacity: 0, y: 20 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: 20 }}
-                              className="margin-left-1em"
+                              className="ml-auto"
                               >
                               <Button 
                                 onClick={handleSave} 
                                 className="bg-primary hover:bg-primary/90 shadow-lg gap-2"
                                 >
-                              <Save className="w-4 h-4 ml-auto" />
+                              <Save className="w-4 h-4" />
                               Save Changes
                           </Button>
                           </motion.span>
