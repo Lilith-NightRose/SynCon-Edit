@@ -75,23 +75,21 @@ const uiSchema = {
   ],
   prompt_id: {'ui:readonly': true},
   messages: { 'ui:widget': 'hidden' },
-  tools_required: { 'ui:widget': 'hidden', 'ui:help': 'derived mechanically by the harness' },
+  tools_required: { 'ui:widget': 'hidden' },
   generation_data: { 'ui:widget': 'hidden' },
   constitutional_rev: { 'ui:readonly': true },
   domain: { },
   principles: {
-    'ui:help': 'footnote IDs from the constitution; validated against the registry by syncon lint',
+    'ui:help': 'footnote IDs; registry-validated by syncon lint',
     'ui:options': { orderable: false },
   },
   author: {
     provenance: { 'ui:readonly': true },
-    provenance_detail: { 'ui:readonly': true, 'ui:help': 'harness-written; display only' },
+    provenance_detail: { 'ui:readonly': true },
     context: { 'ui:widget': 'hidden' },
-    needs_review: { 'ui:help': 'generator flagged this example; a human WILL read it' },
   },
   review: {
     model_reviews: { 'ui:field': 'ReviewScores' },
-    needs_human_review: { 'ui:help': 'aggregated by the harness from reviewer flags and triggers' },
   },
 }
 
@@ -105,7 +103,23 @@ export function MetadataPanel({ content, onApply, onClose }: {
 }) {
   const [draft, setDraft] = useState<any>(content)
   return (
-    <div className="h-full w-[420px] border-l border-white/10 bg-[#1a1a1a] flex flex-col">
+    <div className="meta-panel h-full w-[420px] border-l border-white/10 bg-[#1a1a1a] flex flex-col">
+      <style>{`
+        .meta-panel .form-group { margin-bottom: 0.65rem; }
+        .meta-panel .control-label { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.03em; }
+        .meta-panel .field-description, .meta-panel .field-error { font-size: 10px; color: rgba(255,255,255,0.35); margin: 2px 0 0; }
+        .meta-panel input.form-control, .meta-panel select.form-control, .meta-panel textarea.form-control {
+          width: 100%; font-size: 13px; color: rgba(255,255,255,0.9);
+          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15);
+          border-radius: 6px; padding: 6px 10px; outline: none;
+        }
+        .meta-panel input:focus, .meta-panel select:focus, .meta-panel textarea:focus { border-color: rgba(255,255,255,0.4); }
+        .meta-panel fieldset { border: none; padding: 0; margin: 0; }
+        .meta-panel legend { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.03em; padding: 0; }
+        .meta-panel .checkboxes label, .meta-panel .radio label { font-size: 12px; color: rgba(255,255,255,0.75); }
+        .meta-panel .btn-info, .meta-panel .btn-add-item, .meta-panel .array-item-remove { font-size: 11px; }
+        .meta-panel .array-item { align-items: center; }
+      `}</style>
       <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0">
         <h3 className="text-sm font-semibold text-white/90">Metadata</h3>
         <Button variant="ghost" size="icon" onClick={onClose}

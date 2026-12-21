@@ -38,7 +38,10 @@
       }
     },
     "author": {
-      "type": ["object", "array"],
+      "type": [
+        "object",
+        "array"
+      ],
       "additionalProperties": false,
       "properties": {
         "provenance": {
@@ -51,7 +54,7 @@
           ]
         },
         "provenance_detail": {
-            "oneOf": [
+          "oneOf": [
             {
               "type": "object",
               "description": "preferred format",
@@ -68,11 +71,13 @@
             },
             {
               "type": "array",
-              "description": "list of generators"
+              "description": "list of generator IDs (legacy single-generator rows)",
+              "items": {
+                "type": "string"
+              }
             }
           ]
-        }
-        ,
+        },
         "license": {
           "type": "string",
           "description": "license of the example"
