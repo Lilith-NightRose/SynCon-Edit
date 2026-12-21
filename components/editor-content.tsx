@@ -806,7 +806,7 @@ export function EditorContent() {
                     <Card className="border border-white/10 bg-[#1a1a1a]">
                       <CardHeader className="bg-[#1a1a1a] sticky top-0 z-10 border-b border-white/10">
                         <CardTitle className="text-white">
-                          <span className='text-lg font-medium pr-4'>
+                          <span className='text-lg font-medium pr-2'>
                             Entry {selectedIndex + 1}
                           </span>
                           <span className="text-sm font-light text-white">
