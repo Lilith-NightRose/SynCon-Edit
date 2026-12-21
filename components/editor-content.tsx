@@ -31,6 +31,15 @@ export function EditorContent() {
   const [systemMessage, setSystemMessage] = useState('');
   const [preferences, setPreferences] = useState<{[key: number]: 'chosen' | 'rejected'}>({});
   const [showDPOWarning, setShowDPOWarning] = useState(false);
+  // SynCon: editable turn-role names (used by add/insert/template buttons)
+  const [roleA, setRoleA] = useState('user');
+  const [roleB, setRoleB] = useState('assistant');
+  const roleStyle = (role: string) => {
+    if (role === 'system') return { bg: 'rgba(59, 130, 246, 0.1)', text: 'text-blue-400', Icon: Settings };
+    if (role === roleB) return { bg: 'rgba(34, 197, 94, 0.1)', text: 'text-green-400', Icon: Bot };
+    if (role === roleA) return { bg: 'rgba(107, 114, 128, 0.1)', text: 'text-gray-400', Icon: User };
+    return { bg: 'rgba(245, 158, 11, 0.1)', text: 'text-amber-400', Icon: MessageSquare };
+  };
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -326,12 +335,12 @@ export function EditorContent() {
       messages: [
         {
           id: crypto.randomUUID(),
-          role: 'user',
+          role: roleA,
           content: 'Start a new conversation...'  // Changed from 'New conversation' to be more descriptive
         },
         {
           id: crypto.randomUUID(),
-          role: 'assistant',
+          role: roleB,
           content: 'Hello! How can I help you today?'  // Add an initial assistant response
         }
       ]
@@ -402,6 +411,7 @@ export function EditorContent() {
                 <Home className="w-4 h-4" />
               </Button>
             </div>
+
             <ScrollArea className="h-[calc(100vh-65px)]">
               <div className="p-2">
                 <AnimatePresence>
@@ -548,7 +558,14 @@ export function EditorContent() {
                 </Button>
               </div>
             </div>
-            <ScrollArea className="h-[calc(100vh-65px)]">
+            <div className="px-4 py-2 border-b border-white/10 flex items-center gap-2 text-xs">
+              <span className="text-white/50 whitespace-nowrap">turn roles:</span>
+              <Input value={roleA} onChange={(e) => setRoleA(e.target.value)}
+                className="h-6 w-24 text-xs bg-white/5 border-white/20" aria-label="primary role name" />
+              <span className="text-white/30">/</span>
+              <Input value={roleB} onChange={(e) => setRoleB(e.target.value)}
+                className="h-6 w-24 text-xs bg-white/5 border-white/20" aria-label="secondary role name" />
+            </div>            <ScrollArea className="h-[calc(100vh-65px)]">
               <div className="p-2">
                 {jsonlData.map((item, index) => (
                   <div
@@ -622,7 +639,7 @@ export function EditorContent() {
                               </div>
                             </div>
                             <p className="text-xs text-white/50 truncate">
-                              {item.messages.filter((m: any) => m.role === 'user').length} user / {item.messages.filter((m: any) => m.role === 'assistant').length} assistant
+                              {Object.entries(item.messages.reduce((acc: Record<string, number>, m: any) => { acc[m.role] = (acc[m.role] || 0) + 1; return acc; }, {})).map(([r, n]: [string, number]) => `${n} ${r}`).join(' / ')}
                               {item.messages.some((m: any) => m.role === 'system') && ' + system'}
                               {preferences[index] && ` • ${preferences[index]}`}
                             </p>
@@ -726,12 +743,12 @@ export function EditorContent() {
                           },
                           {
                             id: crypto.randomUUID(),
-                            role: 'user',
+                            role: roleA,
                             content: 'Hello! Start a new conversation...'
                           },
                           {
                             id: crypto.randomUUID(),
-                            role: 'assistant',
+                            role: roleB,
                             content: 'Hello! How can I help you today?'
                           }
                         ]
@@ -812,7 +829,7 @@ export function EditorContent() {
                                       const newData = [...jsonlData];
                                       newData[selectedIndex].messages.splice(0, 0, {
                                         id: crypto.randomUUID(),
-                                        role: 'user',
+                                        role: roleA,
                                         content: ''
                                       });
                                       setJsonlData(newData);
@@ -822,7 +839,7 @@ export function EditorContent() {
                                     className="gap-1 text-xs h-7 px-2 bg-white/5 text-white hover:bg-white/10 border-white/40"
                                   >
                                     <Plus className="h-3 w-3" />
-                                    Insert User
+                                    Insert {roleA}
                                   </Button>
                                   <Button
                                     variant="outline"
@@ -831,7 +848,7 @@ export function EditorContent() {
                                       const newData = [...jsonlData];
                                       newData[selectedIndex].messages.splice(0, 0, {
                                         id: crypto.randomUUID(),
-                                        role: 'assistant',
+                                        role: roleB,
                                         content: ''
                                       });
                                       setJsonlData(newData);
@@ -841,7 +858,7 @@ export function EditorContent() {
                                     className="gap-1 text-xs h-7 px-2 bg-white/5 text-white hover:bg-white/10 border-white/40"
                                   >
                                     <Plus className="h-3 w-3" />
-                                    Insert Assistant
+                                    Insert {roleB}
                                   </Button>
                                 </div>
                               )}
@@ -855,11 +872,7 @@ export function EditorContent() {
                                   backgroundColor: "rgba(255,255,255,0.05)"
                                 }}
                                 style={{
-                                  backgroundColor: msg.role === 'system' 
-                                    ? 'rgba(59, 130, 246, 0.1)' 
-                                    : msg.role === 'assistant'
-                                      ? 'rgba(34, 197, 94, 0.1)'
-                                      : 'rgba(107, 114, 128, 0.1)'
+                                  backgroundColor: roleStyle(msg.role).bg
                                 }}
                               >
                                 <div className="max-w-3xl mx-auto">
@@ -868,20 +881,8 @@ export function EditorContent() {
                                       <div className="cursor-move hover:bg-white/10 p-1 rounded">
                                         <DragHandleDots2Icon className="w-4 h-4 text-white/40" />
                                       </div>
-                                      {msg.role === 'system' ? (
-                                        <Settings className="w-4 h-4 text-blue-400" />
-                                      ) : msg.role === 'assistant' ? (
-                                        <Bot className="w-4 h-4 text-green-400" />
-                                      ) : (
-                                        <User className="w-4 h-4 text-gray-400" />
-                                      )}
-                                      <h3 className={`text-sm font-medium ${
-                                        msg.role === 'system' 
-                                          ? 'text-blue-400' 
-                                          : msg.role === 'assistant' 
-                                            ? 'text-green-400' 
-                                            : 'text-gray-400'
-                                      } capitalize`}>
+                                      {(() => { const RS = roleStyle(msg.role); return <RS.Icon className={`w-4 h-4 ${RS.text}`} />; })()}
+                                      <h3 className={`text-sm font-medium ${roleStyle(msg.role).text} capitalize`}>
                                         {msg.role}
                                       </h3>
                                     </div>
@@ -890,7 +891,7 @@ export function EditorContent() {
                                       size="icon"
                                       onClick={() => {
                                         const newData = [...jsonlData];
-                                        newData[selectedIndex].messages = newData[selectedIndex].messages.filter(m => m.id !== msg.id);
+                                        newData[selectedIndex].messages = newData[selectedIndex].messages.filter((m: any) => m.id !== msg.id);
                                         setJsonlData(newData);
                                         setDirtyFields(prev => {
                                           const newFields = {...prev};
@@ -922,7 +923,7 @@ export function EditorContent() {
                                     const newData = [...jsonlData];
                                     newData[selectedIndex].messages.splice(msgIndex + 1, 0, {
                                       id: crypto.randomUUID(),
-                                      role: 'user',
+                                      role: roleA,
                                       content: ''
                                     });
                                     setJsonlData(newData);
@@ -932,7 +933,7 @@ export function EditorContent() {
                                   className="gap-1 text-xs h-7 px-2 bg-white/5 text-white hover:bg-white/10 border-white/40"
                                 >
                                   <Plus className="h-3 w-3" />
-                                  Insert User
+                                  Insert {roleA}
                                 </Button>
                                 <Button
                                   variant="outline"
@@ -941,7 +942,7 @@ export function EditorContent() {
                                     const newData = [...jsonlData];
                                     newData[selectedIndex].messages.splice(msgIndex + 1, 0, {
                                       id: crypto.randomUUID(),
-                                      role: 'assistant',
+                                      role: roleB,
                                       content: ''
                                     });
                                     setJsonlData(newData);
@@ -951,7 +952,7 @@ export function EditorContent() {
                                   className="gap-1 text-xs h-7 px-2 bg-white/5 text-white hover:bg-white/10 border-white/40"
                                 >
                                   <Plus className="h-3 w-3" />
-                                  Insert Assistant
+                                  Insert {roleB}
                                 </Button>
                               </div>
                             </motion.div>
@@ -967,7 +968,7 @@ export function EditorContent() {
                               const newData = [...jsonlData];
                               newData[selectedIndex].messages.push({
                                 id: crypto.randomUUID(),
-                                role: 'user',
+                                role: roleA,
                                 content: ''
                               });
                               setJsonlData(newData);
@@ -978,7 +979,7 @@ export function EditorContent() {
                           className="gap-2 bg-white/5 text-white hover:bg-white/10 border-white/40"
                         >
                           <Plus className="h-4 w-4" />
-                          Add User Message
+                          Add {roleA} message
                         </Button>
                         <Button
                           variant="outline"
@@ -987,7 +988,7 @@ export function EditorContent() {
                               const newData = [...jsonlData];
                               newData[selectedIndex].messages.push({
                                 id: crypto.randomUUID(),
-                                role: 'assistant',
+                                role: roleB,
                                 content: ''
                               });
                               setJsonlData(newData);
@@ -998,7 +999,7 @@ export function EditorContent() {
                           className="gap-2 bg-white/5 text-white hover:bg-white/10 border-white/40"
                         >
                           <Plus className="h-4 w-4" />
-                          Add Assistant Message
+                          Add {roleB} message
                         </Button>
                       </div>
                     </Card>
