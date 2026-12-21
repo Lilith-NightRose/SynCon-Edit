@@ -387,7 +387,7 @@ export function EditorContent() {
           </div>
         </div>
 
-        <div className="flex flex-1 h-[calc(100vh-8rem)] overflow-hidden bg-[#1a1a1a] rounded-lg border border-white/10">
+        <div className="flex flex-1 h-full overflow-hidden bg-[#1a1a1a] rounded-lg border border-white/10">
           {/* Left sidebar with JSON object list */}
           <motion.div 
             ref={leftBarRef} 
@@ -413,7 +413,7 @@ export function EditorContent() {
               </Button>
             </div>
 
-            <ScrollArea className="h-[calc(100vh-65px)]">
+            <ScrollArea className="h-full">
               <div className="p-2">
                 <AnimatePresence>
                   {jsonObjects.map((item, index) => (
@@ -566,7 +566,7 @@ export function EditorContent() {
               <span className="text-white/30">/</span>
               <Input value={roleB} onChange={(e) => setRoleB(e.target.value)}
                 className="h-6 w-24 text-xs bg-white/5 border-white/20" aria-label="secondary role name" />
-            </div>            <ScrollArea className="h-[calc(100vh-65px)]">
+            </div>            <ScrollArea className="h-full">
               <div className="p-2">
                 {jsonlData.map((item, index) => (
                   <div
