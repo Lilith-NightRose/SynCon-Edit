@@ -822,22 +822,14 @@ export function EditorContent() {
                   >
                     <Card className="border border-white/10 bg-[#1a1a1a]">
                       <CardHeader className="bg-[#1a1a1a] sticky top-0 z-10 border-b border-white/10">
-                        <CardTitle className="text-white">
+                        <CardTitle className="text-whit flex items-center gap-3">
                           <span className='text-lg font-medium pr-2'>
                             Entry {selectedIndex + 1}
                           </span>
                           <span className="text-sm font-light text-white">
                             {indexContent.prompt_id ? `Prompt ID ${indexContent.prompt_id}`:''}
                           </span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => setShowMetaPanel(!showMetaPanel)}
-                            className="h-6 w-6 ml-auto text-white/50 hover:text-primary hover:bg-primary/10"
-                            title="Metadata panel"
-                          >
-                            <Settings2 className="h-4 w-4" />
-                          </Button>
+
                           <AnimatePresence>
                             {showSaveButton && (
                             <motion.span 
@@ -856,6 +848,15 @@ export function EditorContent() {
                           </motion.span>
                             )}
                           </AnimatePresence>
+                                                    <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setShowMetaPanel(!showMetaPanel)}
+                            className="h-6 w-6 ml-auto text-white/50 hover:text-primary hover:bg-primary/10 ml-auto"
+                            title="Metadata panel"
+                          >
+                            <Settings2 className="h-4 w-4" />
+                          </Button>
                           </CardTitle>
                       </CardHeader>
                       <CardContent className="p-0">
