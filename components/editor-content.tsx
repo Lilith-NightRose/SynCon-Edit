@@ -463,7 +463,7 @@ export function EditorContent() {
               className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/50 transition-colors"
             />
           </motion.div>
-        {/* Main content area */}
+        {/* Main content area (deprecated)
           <div className="flex-1 max-w-7xl overflow-auto">
             <div className="p-6">
               <Card className="border-amber-500/30 bg-[#1a1a1a]">
@@ -477,14 +477,16 @@ export function EditorContent() {
                 </CardContent>
               </Card>
             </div>
+               
           </div>
+          */}
           {showMetaPanel && indexContent && (
           <MetadataPanel content={indexContent} onApply={applyMetadata}
             onClose={() => setShowMetaPanel(false)} key={indexContent.prompt_id} />
           )}
         </div>
+   
       </div>
-  
     );
   }
 
@@ -719,7 +721,8 @@ export function EditorContent() {
         )}
 
         {/* Main content area */}
-        <div className="flex-1 max-w-7xl overflow-auto">
+        <div className="flex-1 overflow-auto flex justify-center">
+          <div className="w-full max-w-5xl overflow-auto">
           {jsonlData.length === 0 ? (
             <div className="w-full flex items-center justify-center h-screen">
               <motion.div
@@ -835,6 +838,24 @@ export function EditorContent() {
                           >
                             <Settings2 className="h-4 w-4" />
                           </Button>
+                          <AnimatePresence>
+                            {showSaveButton && (
+                            <motion.span 
+                              initial={{ opacity: 0, y: 20 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: 20 }}
+                              className="margin-left-1em"
+                              >
+                              <Button 
+                                onClick={handleSave} 
+                                className="bg-primary hover:bg-primary/90 shadow-lg gap-2"
+                                >
+                              <Save className="w-4 h-4 ml-auto" />
+                              Save Changes
+                          </Button>
+                          </motion.span>
+                            )}
+                          </AnimatePresence>
                           </CardTitle>
                       </CardHeader>
                       <CardContent className="p-0">
@@ -907,7 +928,7 @@ export function EditorContent() {
                                   backgroundColor: roleStyle(msg.role).bg
                                 }}
                               >
-                                <div className="max-w-3xl mx-auto">
+                                <div className="max-w-4xl mx-auto">
                                   <div className="flex items-center justify-between gap-2 mb-2">
                                     <div className="flex items-center gap-2">
                                       <div className="cursor-move hover:bg-white/10 p-1 rounded">
@@ -1040,6 +1061,7 @@ export function EditorContent() {
               </AnimatePresence>
             </div>
           )}
+          </div>
         </div>
             {showMetaPanel && indexContent && (
           <MetadataPanel content={indexContent} onApply={applyMetadata}
@@ -1047,24 +1069,6 @@ export function EditorContent() {
         )}
       </div>
 
-      <AnimatePresence>
-        {showSaveButton && (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 right-6"
-          >
-            <Button 
-              onClick={handleSave} 
-              className="bg-primary hover:bg-primary/90 shadow-lg gap-2"
-            >
-              <Save className="w-4 h-4" />
-              Save Changes
-            </Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <AlertDialog open={showConfirmDialog}>
         <AlertDialogContent className="bg-[#1a1a1a] border-white/10">
