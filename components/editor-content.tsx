@@ -23,7 +23,7 @@ export function EditorContent() {
   const [showSaveButton, setShowSaveButton] = useState(false);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [nextSelectedIndex, setNextSelectedIndex] = useState<number | null>(null);
-  const [leftBarWidth, setLeftBarWidth] = useState(420);
+  const [leftBarWidth, setLeftBarWidth] = useState(400);
   const leftBarRef = useRef<HTMLDivElement>(null);
   const resizeRef = useRef<HTMLDivElement>(null);
   const [isUnrecognizedFormat, setIsUnrecognizedFormat] = useState(false);
@@ -464,12 +464,8 @@ export function EditorContent() {
               className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/50 transition-colors"
             />
           </motion.div>
-          {showMetaPanel && indexContent && (
-          <MetadataPanel content={indexContent} onApply={applyMetadata}
-            onClose={() => setShowMetaPanel(false)} />
-        )}
         {/* Main content area */}
-          <div className="flex-1 overflow-auto">
+          <div className="flex-1 max-w-7xl overflow-auto">
             <div className="p-6">
               <Card className="border-amber-500/30 bg-[#1a1a1a]">
                 <CardHeader className="border-b border-white/10">
@@ -483,6 +479,10 @@ export function EditorContent() {
               </Card>
             </div>
           </div>
+          {showMetaPanel && indexContent && (
+          <MetadataPanel content={indexContent} onApply={applyMetadata}
+            onClose={() => setShowMetaPanel(false)} />
+          )}
         </div>
       </div>
   
@@ -519,7 +519,7 @@ export function EditorContent() {
   }, []);
 
   return (
-    <div className="w-full max-w-7xl mx-auto">
+    <div className="w-full mx-auto">
       <div className="flex flex-1 h-screen overflow-hidden bg-[#111111]">
         {/* Left sidebar */}
         {jsonlData.length > 0 && (
@@ -719,12 +719,8 @@ export function EditorContent() {
           </motion.div>
         )}
 
-        {showMetaPanel && indexContent && (
-          <MetadataPanel content={indexContent} onApply={applyMetadata}
-            onClose={() => setShowMetaPanel(false)} />
-        )}
         {/* Main content area */}
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 max-w-7xl overflow-auto">
           {jsonlData.length === 0 ? (
             <div className="w-full flex items-center justify-center h-screen">
               <motion.div
@@ -831,6 +827,7 @@ export function EditorContent() {
                           <span className="text-sm font-light text-white">
                             {indexContent.prompt_id ? `Prompt ID ${indexContent.prompt_id}`:''}
                           </span>
+                          {/*
                           <Button
                             variant="ghost"
                             size="icon"
@@ -838,8 +835,10 @@ export function EditorContent() {
                             className="h-6 w-6 ml-auto text-white/50 hover:text-primary hover:bg-primary/10"
                             title="Metadata panel"
                           >
+                      
                             <Settings2 className="h-4 w-4" />
                           </Button>
+                             */}
                           </CardTitle>
                       </CardHeader>
                       <CardContent className="p-0">
@@ -1046,6 +1045,7 @@ export function EditorContent() {
             </div>
           )}
         </div>
+          <MetadataPanel content={indexContent} />
       </div>
 
       <AnimatePresence>
