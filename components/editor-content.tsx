@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { parseJSONL, stringifyJSONL, extractSubject } from '../utils/jsonl'
+import { v4 as uuidv4 } from 'uuid'
 import { MessageSquare, Download, Upload, Save, ChevronRight, Bot, User, Settings, AlertTriangle, Home, Trash2, Plus, Settings2, ThumbsUp, ThumbsDown, FileDown } from 'lucide-react'
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion'
 import { DragHandleDots2Icon } from '@radix-ui/react-icons'
@@ -318,7 +319,7 @@ export function EditorContent() {
     } else {
       // Add new system message at the start
       conversation.messages.unshift({
-        id: crypto.randomUUID(),
+        id: uuidv4(),
         role: 'system',
         content: systemMessage
       });
@@ -334,12 +335,12 @@ export function EditorContent() {
     const newConversation = {
       messages: [
         {
-          id: crypto.randomUUID(),
+          id: uuidv4(),
           role: roleA,
           content: 'Start a new conversation...'  // Changed from 'New conversation' to be more descriptive
         },
         {
-          id: crypto.randomUUID(),
+          id: uuidv4(),
           role: roleB,
           content: 'Hello! How can I help you today?'  // Add an initial assistant response
         }
@@ -737,17 +738,17 @@ export function EditorContent() {
                       setJsonlData([{
                         messages: [
                           {
-                            id: crypto.randomUUID(),
+                            id: uuidv4(),
                             role: 'system',
                             content: 'You are a helpful AI assistant.'
                           },
                           {
-                            id: crypto.randomUUID(),
+                            id: uuidv4(),
                             role: roleA,
                             content: 'Hello! Start a new conversation...'
                           },
                           {
-                            id: crypto.randomUUID(),
+                            id: uuidv4(),
                             role: roleB,
                             content: 'Hello! How can I help you today?'
                           }
@@ -828,7 +829,7 @@ export function EditorContent() {
                                     onClick={() => {
                                       const newData = [...jsonlData];
                                       newData[selectedIndex].messages.splice(0, 0, {
-                                        id: crypto.randomUUID(),
+                                        id: uuidv4(),
                                         role: roleA,
                                         content: ''
                                       });
@@ -847,7 +848,7 @@ export function EditorContent() {
                                     onClick={() => {
                                       const newData = [...jsonlData];
                                       newData[selectedIndex].messages.splice(0, 0, {
-                                        id: crypto.randomUUID(),
+                                        id: uuidv4(),
                                         role: roleB,
                                         content: ''
                                       });
@@ -922,7 +923,7 @@ export function EditorContent() {
                                   onClick={() => {
                                     const newData = [...jsonlData];
                                     newData[selectedIndex].messages.splice(msgIndex + 1, 0, {
-                                      id: crypto.randomUUID(),
+                                      id: uuidv4(),
                                       role: roleA,
                                       content: ''
                                     });
@@ -941,7 +942,7 @@ export function EditorContent() {
                                   onClick={() => {
                                     const newData = [...jsonlData];
                                     newData[selectedIndex].messages.splice(msgIndex + 1, 0, {
-                                      id: crypto.randomUUID(),
+                                      id: uuidv4(),
                                       role: roleB,
                                       content: ''
                                     });
@@ -967,7 +968,7 @@ export function EditorContent() {
                             if (selectedIndex !== null) {
                               const newData = [...jsonlData];
                               newData[selectedIndex].messages.push({
-                                id: crypto.randomUUID(),
+                                id: uuidv4(),
                                 role: roleA,
                                 content: ''
                               });
@@ -987,7 +988,7 @@ export function EditorContent() {
                             if (selectedIndex !== null) {
                               const newData = [...jsonlData];
                               newData[selectedIndex].messages.push({
-                                id: crypto.randomUUID(),
+                                id: uuidv4(),
                                 role: roleB,
                                 content: ''
                               });
