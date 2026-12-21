@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { parseJSONL, stringifyJSONL, extractSubject } from '../utils/jsonl'
+import { MetadataPanel } from './metadata-panel'
 import { v4 as uuidv4 } from 'uuid'
 import { MessageSquare, Download, Upload, Save, ChevronRight, Bot, User, Settings, AlertTriangle, Home, Trash2, Plus, Settings2, ThumbsUp, ThumbsDown, FileDown } from 'lucide-react'
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion'
@@ -28,6 +29,7 @@ export function EditorContent() {
   const [isUnrecognizedFormat, setIsUnrecognizedFormat] = useState(false);
   const [rawJsonlContent, setRawJsonlContent] = useState<string>('');
   const [showSystemDialog, setShowSystemDialog] = useState(false);
+  const [showMetaPanel, setShowMetaPanel] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [systemMessage, setSystemMessage] = useState('');
   const [preferences, setPreferences] = useState<{[key: number]: 'chosen' | 'rejected'}>({});
@@ -42,6 +44,15 @@ export function EditorContent() {
     return { bg: 'rgba(245, 158, 11, 0.1)', text: 'text-amber-400', Icon: MessageSquare };
   };
   const indexContent = selectedIndex !== null && jsonlData[selectedIndex] ? jsonlData[selectedIndex]: null;
+
+  const applyMetadata = (formData: any) => {
+    if (selectedIndex === null) return;
+    const newData = [...jsonlData];
+    newData[selectedIndex] = { ...newData[selectedIndex], ...formData };
+    setJsonlData(newData);
+    setShowSaveButton(true);
+    setShowMetaPanel(false);
+  };
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -453,7 +464,11 @@ export function EditorContent() {
               className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/50 transition-colors"
             />
           </motion.div>
-          {/* Main content area */}
+          {showMetaPanel && indexContent && (
+          <MetadataPanel content={indexContent} onApply={applyMetadata}
+            onClose={() => setShowMetaPanel(false)} />
+        )}
+        {/* Main content area */}
           <div className="flex-1 overflow-auto">
             <div className="p-6">
               <Card className="border-amber-500/30 bg-[#1a1a1a]">
@@ -704,6 +719,10 @@ export function EditorContent() {
           </motion.div>
         )}
 
+        {showMetaPanel && indexContent && (
+          <MetadataPanel content={indexContent} onApply={applyMetadata}
+            onClose={() => setShowMetaPanel(false)} />
+        )}
         {/* Main content area */}
         <div className="flex-1 overflow-auto">
           {jsonlData.length === 0 ? (
@@ -812,6 +831,15 @@ export function EditorContent() {
                           <span className="text-sm font-light text-white">
                             {indexContent.prompt_id ? `Prompt ID ${indexContent.prompt_id}`:''}
                           </span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setShowMetaPanel(!showMetaPanel)}
+                            className="h-6 w-6 ml-auto text-white/50 hover:text-primary hover:bg-primary/10"
+                            title="Metadata panel"
+                          >
+                            <Settings2 className="h-4 w-4" />
+                          </Button>
                           </CardTitle>
                       </CardHeader>
                       <CardContent className="p-0">

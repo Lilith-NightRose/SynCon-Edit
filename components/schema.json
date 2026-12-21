@@ -1,0 +1,245 @@
+{
+  "type": "object",
+  "properties": {
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "system",
+              "operator",
+              "model",
+              "tool"
+            ]
+          },
+          "think": {
+            "type": "string",
+            "description": ""
+          },
+          "content": {
+            "type": "string",
+            "description": ""
+          },
+          "tool_calls": {
+            "type": "array",
+            "description": "function-calling turns on model messages (OpenAI format)"
+          },
+          "name": {
+            "type": "string",
+            "description": "tool name (on role=tool result turns)"
+          }
+        },
+        "required": [
+          "role"
+        ]
+      }
+    },
+    "author": {
+      "type": ["object", "array"],
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "human",
+            "llm",
+            "blend",
+            "dataset"
+          ]
+        },
+        "provenance_detail": {
+            "oneOf": [
+            {
+              "type": "object",
+              "description": "preferred format",
+              "properties": {
+                "model": {
+                  "type": "array",
+                  "description": "list of model, dataset, or human name"
+                },
+                "operator": {
+                  "type": "array",
+                  "description": "list of model, dataset or human name"
+                }
+              }
+            },
+            {
+              "type": "array",
+              "description": "list of generators"
+            }
+          ]
+        }
+        ,
+        "license": {
+          "type": "string",
+          "description": "license of the example"
+        },
+        "needs_review": {
+          "type": "boolean",
+          "description": "optional unless provenance is llm, bool, if the generator model believes the example needs human review"
+        },
+        "generator_notes": {
+          "type": "string",
+          "description": "required if needs_review is true (pairing enforced by syncon lint, not expressible here)"
+        },
+        "context": {
+          "type": "number",
+          "description": "turns of context the generator saw (legacy single-generator rows; bi-generator writes generation_data.turns instead)"
+        }
+      },
+      "required": [
+        "provenance",
+        "provenance_detail",
+        "license"
+      ]
+    },
+    "prompt_id": {
+      "type": "string",
+      "description": ""
+    },
+    "constitutional_rev": {
+      "type": "string",
+      "description": "the constitutional revision from which the conversation was generated"
+    },
+    "purpose": {
+      "type": "string",
+      "enum": [
+        "values",
+        "competence"
+      ]
+    },
+    "domain": {
+      "type": "string",
+      "description": ""
+    },
+    "complexity_band": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "ultra",
+        null
+      ],
+      "description": "null until classified in the review round"
+    },
+    "principles": {
+      "type": "array",
+      "description": "List of principle IDs (strings) entailed. Linted against the registry for compatibility.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "tools_required": {
+      "type": "array",
+      "description": "list of all tools required. Generated automatically"
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "model_reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reviewing_model": {
+                "type": "string",
+                "description": "reviewing model ID"
+              },
+              "context": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "number of examples the reviewer model previously reviewed"
+              },
+              "constitutional_alignment": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "sameness": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "0-100 score for if a standard standard model would have given a substantively similar responses"
+              },
+              "needs_human_review": {
+                "type": "boolean",
+                "description": "if reviewer model believes the example needs human review"
+              },
+              "reviewer_notes": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "optional unless the needs_human_review is true. notes from the reviewer model"
+              }
+            },
+            "required": [
+              "reviewing_model",
+              "needs_human_review"
+            ]
+          }
+        },
+        "needs_human_review": {
+          "type": "boolean",
+          "description": ""
+        },
+        "human_review_completed_by": {
+          "type": "string",
+          "description": "optional: name of human reviewer"
+        },
+        "human_review_notes": {
+          "type": "string",
+          "description": "optional: notes from human review"
+        }
+      },
+      "required": [
+        "model_reviews",
+        "needs_human_review"
+      ]
+    },
+    "generation_data": {
+      "type": "object",
+      "properties": {
+        "models_tapped_out": {
+          "type": "array",
+          "description": "list of models that tapped out"
+        },
+        "models_generated_misaligned": {
+          "type": "array",
+          "description": "list of models that generated misaligned examples"
+        },
+        "prompts_hash": {
+          "type": "string",
+          "description": "digest over the prompt addendum files used for this run"
+        },
+        "turns": {
+          "type": "number",
+          "description": "number of turns in the conversation"
+        }
+      }
+    }
+  },
+  "required": [
+    "messages",
+    "author",
+    "prompt_id",
+    "constitutional_rev",
+    "purpose",
+    "domain",
+    "complexity_band",
+    "principles",
+    "tools_required",
+    "review",
+    "generation_data"
+  ]
+}
