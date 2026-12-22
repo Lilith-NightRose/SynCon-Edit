@@ -87,7 +87,7 @@ function ReviewScoresField({ formData }: { formData?: ReviewScore[] }) {
   )
 }
 
-function GeneratorField({ formData }: { formData?: GeneratorDetails}){
+function GeneratorField({ formData }: { formData?: GeneratorDetails }){
   const generatorDetails = Array.isArray(formData ) ? formData : []
   return(
     <div>{generatorDetails.provenance} | {generatorDetails.license}</div>
