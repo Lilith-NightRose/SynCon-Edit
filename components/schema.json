@@ -61,7 +61,21 @@
               "properties": {
                 "model": {
                   "type": "array",
-                  "description": "list of model, dataset, or human name"
+                  "description": "list of model, dataset, or human name",
+                  "items":{
+                    "type":"object",
+                    "properties":{
+                      "name":{
+                        "type": "string"
+                      },
+                      "notes":{
+                        "type": "string"
+                      },
+                      "needs_review":{
+                        "type": "boolean"
+                      }
+                    }
+                  }
                 },
                 "operator": {
                   "type": "array",
@@ -85,10 +99,6 @@
         "needs_review": {
           "type": "boolean",
           "description": "optional unless provenance is llm, bool, if the generator model believes the example needs human review"
-        },
-        "generator_notes": {
-          "type": "string",
-          "description": "required if needs_review is true (pairing enforced by syncon lint, not expressible here)"
         },
         "context": {
           "type": "number",
