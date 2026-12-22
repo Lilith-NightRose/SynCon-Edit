@@ -124,8 +124,8 @@ function GeneratorField({ formData, onChange }: {
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between">
-        <span className="text-xs uppercase tracking-wide text-white/45">Provenance</span>
-        <span className="text-xs font-mono text-white/70">{a.license || '—'}</span>
+        <span className="text-xs uppercase tracking-wide text-white/45">Provenance: {a.provenance}</span>
+        <span className="text-xs font-mono text-white/70">License: {a.license || '—'}</span>
       </div>
 
       {a.needs_review && (
@@ -139,22 +139,18 @@ function GeneratorField({ formData, onChange }: {
         const e = norm(entry)
         const name = (e.name || '?').split('#').slice(-1)[0]
         return (
-          <div key={i} className="rounded-md border border-white/10 bg-white/5 p-2 space-y-1">
+          <div key={i} className=
+          {`rounded-md border border-white/10  p-2 space-y-1
+          ${a.needs_review? "bg-red-950":"bg-white/5"}`}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-mono text-white/75 truncate">{name}</span>
               <span className="text-[10px] uppercase text-white/35">{role}</span>
             </div>
-            <label className="flex items-center gap-2 text-[11px] text-white/60 cursor-pointer">
-              <input type="checkbox" checked={!!e.needs_review}
-                onChange={(ev) => updateEntry(i, { needs_review: ev.target.checked })} />
-              needs review
-            </label>
-            <textarea
-              value={e.notes || ''}
-              placeholder="notes"
-              onChange={(ev) => updateEntry(i, { notes: ev.target.value })}
-              className="w-full min-h-[40px] resize-y rounded-md bg-white/5 border border-white/15 p-1.5 text-xs text-white/85"
-            />
+            {a.notes?
+            <div className='mt-1 text-[11px] text-white/55'>
+              <b>{role} Notes:</b> {a.notes}
+            </div> : ""
+            }
           </div>
         )
       })}
@@ -172,14 +168,13 @@ const uiSchema = {
     'constitutional_rev', 'review', 'tools_required',
     'generation_data', 'messages',
   ],
-  prompt_id: {'ui:readonly': true},
+  prompt_id: {'ui:widget': 'hidden'},
   messages: { 'ui:widget': 'hidden' },
   tools_required: { 'ui:widget': 'hidden' },
   generation_data: { 'ui:widget': 'hidden' },
   constitutional_rev: { 'ui:readonly': true },
   domain: { },
   principles: {
-    'ui:help': 'footnote IDs; registry-validated by syncon lint',
     'ui:options': { orderable: false },
   },
   author: {
@@ -213,7 +208,7 @@ export function MetadataPanel({ content, onApply, onClose }: {
         .meta-panel input:focus, .meta-panel select:focus, .meta-panel textarea:focus { border-color: rgba(255,255,255,0.4); }
         .meta-panel fieldset { border: none; padding: 0; margin: 0; }
         .meta-panel legend { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.03em; padding: 0; }
-        .meta-panel .checkboxes label, .meta-panel .radio label { font-size: 12px; color: rgba(255,255,255,0.75); }
+        .meta-panel .checkbox label, .meta-panel .radio label { font-size: 10px; color: rgba(255,255,255,0.75); }
         .meta-panel .btn-info, .meta-panel .btn-add-item, .meta-panel .array-item-remove { font-size: 11px; }
         .meta-panel .array-item { align-items: center; }
       `}</style>
