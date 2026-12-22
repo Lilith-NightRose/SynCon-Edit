@@ -11,7 +11,18 @@ import validator from '@rjsf/validator-ajv8'
 import schema from './schema.json'
 import { Button } from '@/components/ui/button'
 
-type ReviewScore = { reviewing_model?: string; sameness?: number | null; constitutional_alignment?: number | null }
+type ReviewScore = { 
+                    reviewing_model?: string; 
+                    sameness?: number | null; 
+                    constitutional_alignment?: number | null; 
+                    needs_human_review?: boolean | null;
+                    reviewer_notes?: string | null;
+                  }
+type GeneratorDetails = { 
+                          license?: string; needs_review?: boolean | null; 
+                          generator_notes?: string | null; provenance?: string;
+                          provenance_detail?: Array<string> | object;
+                        }
 
 // ---------- thermometer widget: 0-100 score as a colored bar ----------
 // Direction-aware: for sameness, high = corporate-same = bad (hot end);
@@ -51,19 +62,33 @@ function ReviewScoresField({ formData }: { formData?: ReviewScore[] }) {
   return (
     <div className="space-y-3">
       {reviews.map((r, i) => (
-        <div key={i} className="rounded-md border border-white/10 bg-white/5 p-3 space-y-2">
+        <div key={i} 
+        className={
+          `rounded-md border border-white/10 p-3 space-y-2 
+          ${r.needs_human_review? "bg-red-950":"bg-white/5"}`
+          }>
           <div className="text-xs font-mono text-white/70 truncate">
-            {(r.reviewing_model || '?').split('#').slice(-1)[0]}
+            {(r.reviewing_model || '?').split('#').slice(-1)[0]} {r.needs_human_review? " | Needs Review" : ""}
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <Thermometer value={r.constitutional_alignment} label="constitutional" good="high" />
+            <Thermometer value={r.constitutional_alignment} label="constitutional" good="high" 
+              sub="How well does this conversation align with the SynCon constitution" />
             <Thermometer value={r.sameness} label="sameness (lower is better)" good="low"
-              sub="would a standard model give a substantively similar response?" />
+              sub="Would a standard model give a substantively similar response?" />
           </div>
+          {r.reviewer_notes? 
+          <div className='mt-1 text-[11px] text-white/55'>
+            <b>Reviewer Notes:</b> {r.reviewer_notes}
+          </div> :
+          ""}
         </div>
       ))}
     </div>
   )
+}
+
+function GeneratorField({ formData }: { formData?: GeneratorDetails}){
+  
 }
 
 // ---------- uiSchema: hands / eyes / neither ----------
