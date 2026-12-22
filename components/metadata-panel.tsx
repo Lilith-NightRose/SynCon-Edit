@@ -18,11 +18,7 @@ type ReviewScore = {
                     needs_human_review?: boolean | null;
                     reviewer_notes?: string | null;
                   }
-type GeneratorDetails = { 
-                          license?: string;  
-                          provenance?: string;
-                          provenance_detail?: Array<string> | object;
-                        }
+type GenEntry = string | { name?: string; notes?: string; needs_review?: boolean }
 
 // ---------- thermometer widget: 0-100 score as a colored bar ----------
 // Direction-aware: for sameness, high = corporate-same = bad (hot end);
@@ -87,10 +83,85 @@ function ReviewScoresField({ formData }: { formData?: ReviewScore[] }) {
   )
 }
 
-function GeneratorField({ formData }: { formData?: GeneratorDetails }){
-  const generatorDetails = Array.isArray(formData ) ? formData : []
-  return(
-    <div>{generatorDetails.provenance} | {generatorDetails.license}</div>
+function GeneratorField({ formData, onChange }: {
+  formData?: any
+  onChange?: (v: any) => void
+}) {
+  const a = formData || {}
+  // normalize provenance_detail (dict of arrays | legacy flat list) into
+  // position-tagged entries so both shapes render as cards
+  const entries: { role: string; entry: GenEntry }[] = []
+  const pd = a.provenance_detail
+  if (Array.isArray(pd)) {
+    pd.forEach((e: GenEntry) => entries.push({ role: 'generator', entry: e }))
+  } else if (pd && typeof pd === 'object') {
+    for (const [k, arr] of Object.entries(pd)) {
+      if (Array.isArray(arr)) (arr as GenEntry[]).forEach(e => entries.push({ role: k, entry: e }))
+    }
+  }
+  const norm = (e: GenEntry) => (typeof e === 'string' ? { name: e } : e) || {}
+
+  // rewrite entry i, preserving the original shape and position of the rest
+  const updateEntry = (i: number, patch: Record<string, unknown>) => {
+    if (!onChange) return
+    let newPd: any = pd
+    if (Array.isArray(pd)) {
+      newPd = pd.map((e: GenEntry, idx: number) => idx === i ? { ...norm(e), ...patch } : e)
+    } else if (pd && typeof pd === 'object') {
+      newPd = {}
+      let flat = 0
+      for (const [k, arr] of Object.entries(pd)) {
+        if (!Array.isArray(arr)) { newPd[k] = arr; continue }
+        newPd[k] = (arr as GenEntry[]).map(e => {
+          if (flat === i) { const out = { ...norm(e), ...patch }; flat++; return out }
+          flat++; return e
+        })
+      }
+    }
+    onChange({ ...a, provenance_detail: newPd })
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between">
+        <span className="text-xs uppercase tracking-wide text-white/45">Provenance</span>
+        <span className="text-xs font-mono text-white/70">{a.license || '—'}</span>
+      </div>
+
+      {a.needs_review && (
+        <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-200/90">
+          <span className="font-semibold">GENERATOR FLAGGED</span>
+          {a.generator_notes ? `: ${a.generator_notes}` : ''}
+        </div>
+      )}
+
+      {entries.map(({ role, entry }, i) => {
+        const e = norm(entry)
+        const name = (e.name || '?').split('#').slice(-1)[0]
+        return (
+          <div key={i} className="rounded-md border border-white/10 bg-white/5 p-2 space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-mono text-white/75 truncate">{name}</span>
+              <span className="text-[10px] uppercase text-white/35">{role}</span>
+            </div>
+            <label className="flex items-center gap-2 text-[11px] text-white/60 cursor-pointer">
+              <input type="checkbox" checked={!!e.needs_review}
+                onChange={(ev) => updateEntry(i, { needs_review: ev.target.checked })} />
+              needs review
+            </label>
+            <textarea
+              value={e.notes || ''}
+              placeholder="notes"
+              onChange={(ev) => updateEntry(i, { notes: ev.target.value })}
+              className="w-full min-h-[40px] resize-y rounded-md bg-white/5 border border-white/15 p-1.5 text-xs text-white/85"
+            />
+          </div>
+        )
+      })}
+      {entries.length === 0 && (
+        <div className="text-xs text-white/40 italic">no provenance detail</div>
+      )}
+    </div>
   )
 }
 

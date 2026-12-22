@@ -62,19 +62,27 @@
                 "model": {
                   "type": "array",
                   "description": "list of model, dataset, or human name",
-                  "items":{
-                    "type":"object",
-                    "properties":{
-                      "name":{
-                        "type": "string"
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "model id (harness-written)"
                       },
-                      "notes":{
-                        "type": "string"
-                      },
-                      "needs_review":{
-                        "type": "boolean"
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "notes": {
+                            "type": "string"
+                          },
+                          "needs_review": {
+                            "type": "boolean"
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 },
                 "operator": {
@@ -126,7 +134,9 @@
       "type": "string",
       "description": "",
       "enum": [
-        "chat", "code", "tool_use"
+        "chat",
+        "code",
+        "tool_use"
       ]
     },
     "complexity_band": {
