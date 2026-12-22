@@ -19,8 +19,8 @@ type ReviewScore = {
                     reviewer_notes?: string | null;
                   }
 type GeneratorDetails = { 
-                          license?: string; needs_review?: boolean | null; 
-                          generator_notes?: string | null; provenance?: string;
+                          license?: string;  
+                          provenance?: string;
                           provenance_detail?: Array<string> | object;
                         }
 
@@ -88,14 +88,17 @@ function ReviewScoresField({ formData }: { formData?: ReviewScore[] }) {
 }
 
 function GeneratorField({ formData }: { formData?: GeneratorDetails}){
-  
+  const generatorDetails = Array.isArray(formData ) ? formData : []
+  return(
+    <div>{generatorDetails.provenance} | {generatorDetails.license}</div>
+  )
 }
 
 // ---------- uiSchema: hands / eyes / neither ----------
 const uiSchema = {
   'ui:order': [
-    'prompt_id', 'purpose', 'domain', 'complexity_band', 'principles',
-    'author', 'constitutional_rev', 'review', 'tools_required',
+    'prompt_id', 'author', 'purpose', 'domain', 'complexity_band', 'principles',
+    'constitutional_rev', 'review', 'tools_required',
     'generation_data', 'messages',
   ],
   prompt_id: {'ui:readonly': true},
@@ -109,9 +112,7 @@ const uiSchema = {
     'ui:options': { orderable: false },
   },
   author: {
-    provenance: { 'ui:readonly': true },
-    provenance_detail: { 'ui:readonly': true },
-    context: { 'ui:widget': 'hidden' },
+    'ui:field':'GeneratorFld'
   },
   review: {
     model_reviews: { 'ui:field': 'ReviewScores' },
@@ -119,7 +120,7 @@ const uiSchema = {
 }
 
 const widgets = {}
-const fields = { ReviewScores: ReviewScoresField }
+const fields = { ReviewScores: ReviewScoresField, GeneratorFld :GeneratorField }
 
 export function MetadataPanel({ content, onApply, onClose }: {
   content: any

@@ -96,10 +96,6 @@
           "type": "string",
           "description": "license of the example"
         },
-        "needs_review": {
-          "type": "boolean",
-          "description": "optional unless provenance is llm, bool, if the generator model believes the example needs human review"
-        },
         "context": {
           "type": "number",
           "description": "turns of context the generator saw (legacy single-generator rows; bi-generator writes generation_data.turns instead)"
