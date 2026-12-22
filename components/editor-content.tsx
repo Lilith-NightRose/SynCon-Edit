@@ -48,33 +48,15 @@ export function EditorContent() {
 
   const applyMetadata = (formData: any) => {
     if (selectedIndex === null) return;
-    const author = { ...(formData.author || jsonlData[selectedIndex].author || {}) };
     const review = { ...(formData.review || jsonlData[selectedIndex].review || {}) };
-
-    // human edits make this a blend: the human joins the generator list
-    if (reviewer.trim()) {
-      author.provenance = author.provenance === 'human' ? 'human' : 'blend';
-      const pd = author.provenance_detail;
-      const entry = { name: reviewer.trim(), notes: 'human edit' };
-      if (Array.isArray(pd)) {
-        const names = pd.map((e) => (typeof e === 'string' ? e : e.name));
-        if (!names.includes(entry.name)) author.provenance_detail = [...pd, entry];
-      } else {
-        const model = [...(pd?.model || [])];
-        const names = model.map((e) => (typeof e === 'string' ? e : e.name));
-        if (!names.includes(entry.name)) model.push(entry);
-        author.provenance_detail = { ...(pd || {}), model, operator: [...(pd?.operator || [])] };
-      }
-      review.human_review_completed_by = reviewer.trim();
-    }
-
+    if (reviewer.trim()) review.human_review_completed_by = reviewer.trim();
     const newData = [...jsonlData];
-    newData[selectedIndex] = { ...newData[selectedIndex], ...formData,
-                               author, review };
+    newData[selectedIndex] = { ...newData[selectedIndex], ...formData, review };
     setJsonlData(newData);
     setDirtyFields({ ...dirtyFields, [`row-${selectedIndex}-metadata`]: true });
     setShowSaveButton(true);
   };
+
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -198,6 +180,30 @@ export function EditorContent() {
 
   // Update handleSave to include preferences
   const handleSave = () => {
+    // Editing the conversation itself makes the human a generator:
+    // flip provenance to blend and add the reviewer to provenance_detail
+    if (reviewer.trim() && selectedIndex !== null) {
+      const newData = [...jsonlData];
+      const row = newData[selectedIndex];
+      const author = { ...(row.author || {}) };
+      if (author.provenance !== 'human') {
+        author.provenance = 'blend';
+        const entry = { name: reviewer.trim(), notes: 'human edit' };
+        const pd = author.provenance_detail;
+        if (Array.isArray(pd)) {
+          const names = pd.map((e: any) => (typeof e === 'string' ? e : e.name));
+          if (!names.includes(entry.name)) author.provenance_detail = [...pd, entry];
+        } else {
+          const model = [...(pd?.model || [])];
+          const names = model.map((e: any) => (typeof e === 'string' ? e : e.name));
+          if (!names.includes(entry.name)) model.push(entry);
+          author.provenance_detail = { ...(pd || {}), model,
+                                       operator: [...(pd?.operator || [])] };
+        }
+        newData[selectedIndex] = { ...row, author };
+        setJsonlData(newData);
+      }
+    }
     // Create a backup of the current state including preferences
     const dataWithPreferences = jsonlData.map((item, index) => ({
       ...item,
