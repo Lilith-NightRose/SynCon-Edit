@@ -37,6 +37,7 @@ export function EditorContent() {
   // SynCon: editable turn-role names (used by add/insert/template buttons)
   const [roleA, setRoleA] = useState('user');
   const [roleB, setRoleB] = useState('assistant');
+  const [reviewer, setReviewer] = useState('');
   const roleStyle = (role: string) => {
     if (role === 'system') return { bg: 'rgba(59, 130, 246, 0.1)', text: 'text-blue-400', Icon: Settings };
     if (role === roleB) return { bg: 'rgba(34, 197, 94, 0.1)', text: 'text-green-400', Icon: Bot };
@@ -576,14 +577,22 @@ export function EditorContent() {
                 </Button>
               </div>
             </div>
-            <div className="px-4 py-2 border-b border-white/10 flex items-center gap-2 text-xs">
-              <span className="text-white/50 whitespace-nowrap">turn roles:</span>
-              <Input value={roleA} onChange={(e) => setRoleA(e.target.value)}
+            <div className="px-4 py-2 border-b border-white/10 items-center gap-2 text-xs">
+              <div className='flex display-block items-center pb-2'>
+                <span className="text-white/50 whitespace-nowrap items-center pr-2">Reviewer: </span>
+                <Input value={reviewer} onChange={(e) => setReviewer(e.target.value)}
+                className="h-6 w-24 text-xs bg-white/5 border-white/20" aria-label="reviewer name" />
+              </div>
+              <div className='flex display-block items-center'>
+                <span className="text-white/50 whitespace-nowrap pr-1">Turn roles:</span>
+                <Input value={roleA} onChange={(e) => setRoleA(e.target.value)}
                 className="h-6 w-24 text-xs bg-white/5 border-white/20" aria-label="primary role name" />
-              <span className="text-white/30">/</span>
-              <Input value={roleB} onChange={(e) => setRoleB(e.target.value)}
+                <span className="text-white/30 pr-2 pl-1">/</span>
+                <Input value={roleB} onChange={(e) => setRoleB(e.target.value)}
                 className="h-6 w-24 text-xs bg-white/5 border-white/20" aria-label="secondary role name" />
-            </div>            <ScrollArea className="h-full">
+              </div>
+            </div>            
+            <ScrollArea className="h-full">
               <div className="p-2">
                 {jsonlData.map((item, index) => (
                   <div
