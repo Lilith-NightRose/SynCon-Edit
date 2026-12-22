@@ -161,6 +161,50 @@ function GeneratorField({ formData, onChange }: {
   )
 }
 
+// ---------- principles chips: compact tag editor for ID lists ----------
+function PrinciplesTagsWidget({ value = [], onChange, disabled, readonly }: {
+  value?: string[]; onChange?: (v: string[]) => void;
+  disabled?: boolean; readonly?: boolean }) {
+  const [draft, setDraft] = useState('')
+  const add = () => {
+    const ids = draft.split(/[\s,]+/).filter(Boolean).filter((x) => !value.includes(x))
+    if (ids.length && onChange) onChange([...value, ...ids])
+    setDraft('')
+  }
+  const remove = (id: string) => {
+    if (onChange) onChange(value.filter((x) => x !== id))
+  }
+  return (
+    <div className="space-y-1.5">
+      {value.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {value.map((id) => (
+            <button type="button" key={id} onClick={() => remove(id)}
+              title="click to remove"
+              className="inline-flex items-center rounded bg-primary/15 border border-primary/30 px-1.5 py-0.5 text-[11px] font-mono text-primary/90 hover:bg-red-500/20 hover:border-red-400/40 hover:text-red-300">
+              {id} ×
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="flex gap-1">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
+          disabled={disabled || readonly}
+          placeholder="add principle IDs (e.g. [^12] [^74]) — Enter to add"
+          className="flex-1 rounded-md bg-white/5 border border-white/15 p-1.5 text-xs text-white/85"
+        />
+        <button type="button" onClick={add}
+          className="rounded-md border border-white/15 px-2 text-xs text-white/60 hover:text-white hover:border-white/40">
+          add
+        </button>
+      </div>
+    </div>
+  )
+}
+
 // ---------- uiSchema: hands / eyes / neither ----------
 const uiSchema = {
   'ui:order': [
@@ -174,7 +218,7 @@ const uiSchema = {
   generation_data: { 'ui:widget': 'hidden' },
   constitutional_rev: { 'ui:readonly': true },
   domain: { },
-  principles: {
+  principles: { 'ui:widget': 'PrinciplesTags',
     'ui:options': { orderable: false },
   },
   author: {
@@ -182,10 +226,11 @@ const uiSchema = {
   },
   review: {
     model_reviews: { 'ui:field': 'ReviewScores' },
+    human_review_completed_by: { 'ui:readonly': true },
   },
 }
 
-const widgets = {}
+const widgets = { PrinciplesTags: PrinciplesTagsWidget }
 const fields = { ReviewScores: ReviewScoresField, GeneratorFld :GeneratorField }
 
 export function MetadataPanel({ content, onApply, onClose }: {

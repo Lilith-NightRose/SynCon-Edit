@@ -48,9 +48,31 @@ export function EditorContent() {
 
   const applyMetadata = (formData: any) => {
     if (selectedIndex === null) return;
+    const author = { ...(formData.author || jsonlData[selectedIndex].author || {}) };
+    const review = { ...(formData.review || jsonlData[selectedIndex].review || {}) };
+
+    // human edits make this a blend: the human joins the generator list
+    if (reviewer.trim()) {
+      author.provenance = author.provenance === 'human' ? 'human' : 'blend';
+      const pd = author.provenance_detail;
+      const entry = { name: reviewer.trim(), notes: 'human edit' };
+      if (Array.isArray(pd)) {
+        const names = pd.map((e) => (typeof e === 'string' ? e : e.name));
+        if (!names.includes(entry.name)) author.provenance_detail = [...pd, entry];
+      } else {
+        const model = [...(pd?.model || [])];
+        const names = model.map((e) => (typeof e === 'string' ? e : e.name));
+        if (!names.includes(entry.name)) model.push(entry);
+        author.provenance_detail = { ...(pd || {}), model, operator: [...(pd?.operator || [])] };
+      }
+      review.human_review_completed_by = reviewer.trim();
+    }
+
     const newData = [...jsonlData];
-    newData[selectedIndex] = { ...newData[selectedIndex], ...formData };
+    newData[selectedIndex] = { ...newData[selectedIndex], ...formData,
+                               author, review };
     setJsonlData(newData);
+    setDirtyFields({ ...dirtyFields, [`row-${selectedIndex}-metadata`]: true });
     setShowSaveButton(true);
   };
 
@@ -345,6 +367,14 @@ export function EditorContent() {
 
   const handleAddConversation = () => {
     const newConversation = {
+      author: {
+        provenance: 'human',
+        provenance_detail: {
+          model: [{ name: reviewer.trim() || 'human' }],
+          operator: [],
+        },
+        license: 'CC-BY-NC-ND 4.0',
+      },
       messages: [
         {
           id: uuidv4(),
