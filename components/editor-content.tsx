@@ -49,15 +49,22 @@ export function EditorContent() {
   const applyMetadata = (formData: any) => {
     if (selectedIndex === null) return;
     const review = { ...(formData.review || jsonlData[selectedIndex].review || {}) };
-    if (reviewer.trim()) review.human_review_completed_by = reviewer.trim();
-    const newData = [...jsonlData];
-    newData[selectedIndex] = { ...newData[selectedIndex], ...formData, review };
-    setJsonlData(newData);
-    // Apply commits immediately: backup written here, no pending-save state
-    const dataWithPreferences = newData.map((item, index) => ({
-      ...item, preference: preferences[index] || null
-    }));
-    localStorage.setItem('jsonlEditorBackup', stringifyJSONL(dataWithPreferences));
+    
+    // Only approve if a reviewer has been set
+    if (reviewer.trim()){
+      review.human_review_completed_by = reviewer.trim();
+      const newData = [...jsonlData];
+      newData[selectedIndex] = { ...newData[selectedIndex], ...formData, review };
+      setJsonlData(newData);
+      // Apply commits immediately: backup written here, no pending-save state
+      const dataWithPreferences = newData.map((item, index) => ({
+        ...item, preference: preferences[index] || null
+      }));
+      localStorage.setItem('jsonlEditorBackup', stringifyJSONL(dataWithPreferences));
+    } else {
+      // Belt and suspenders. Apply should be disabled.
+      alert("Please enter you reviewer name before approving/")
+    }
   };
 
 
