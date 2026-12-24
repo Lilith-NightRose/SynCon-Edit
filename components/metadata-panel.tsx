@@ -193,7 +193,7 @@ function PrinciplesTagsWidget({ value = [], onChange, disabled, readonly }: {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
           disabled={disabled || readonly}
-          placeholder="add principle IDs (e.g. [^12] [^74]) — Enter to add"
+          placeholder="add principle IDs (e.g. 12, 74). Press enter to add"
           className="flex-1 rounded-md bg-white/5 border border-white/15 p-1.5 text-xs text-white/85"
         />
         <button type="button" onClick={add}
@@ -227,7 +227,7 @@ const uiSchema = {
   review: {
     model_reviews: { 'ui:field': 'ReviewScores' },
     human_review_completed_by: { 'ui:readonly': true },
-  },
+  }
 }
 
 const widgets = { PrinciplesTags: PrinciplesTagsWidget }
@@ -252,8 +252,10 @@ export function MetadataPanel({ content, onApply, onClose }: {
         }
         .meta-panel input:focus, .meta-panel select:focus, .meta-panel textarea:focus { border-color: rgba(255,255,255,0.4); }
         .meta-panel fieldset { border: none; padding: 0; margin: 0; }
+        .meta-panel checkbox 
         .meta-panel legend { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.03em; padding: 0; }
-        .meta-panel .checkbox label, .meta-panel .radio label { font-size: 10px; color: rgba(255,255,255,0.75); }
+        .meta-panel .checkbox label, .meta-panel .radio label { font-size: 13px; color: rgba(255,255,255,0.75); }
+        .meta-panel .checkbox input {margin-l: 10px}
         .meta-panel .btn-info, .meta-panel .btn-add-item, .meta-panel .array-item-remove { font-size: 11px; }
         .meta-panel .array-item { align-items: center; }
       `}</style>
@@ -275,7 +277,7 @@ export function MetadataPanel({ content, onApply, onClose }: {
           liveValidate={false}
         >
           <div className="flex gap-2 pt-4">
-            <Button type="submit" className="flex-1 bg-primary/80 hover:bg-primary">Apply</Button>
+            <Button type="submit" className="flex-1 bg-green-500 hover:bg-green-400">Approve & Submit Metadata</Button>
             <Button type="button" variant="outline" onClick={() => { setDraft(content); onClose() }}
               className="border-white/20">Discard</Button>
           </div>
