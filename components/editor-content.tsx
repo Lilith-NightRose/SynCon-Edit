@@ -530,7 +530,7 @@ export function EditorContent() {
           </div>
           */}
           {showMetaPanel && indexContent && (
-          <MetadataPanel content={indexContent} onApply={applyMetadata}
+          <MetadataPanel content={indexContent} reviewer={reviewer} onApply={applyMetadata}
             onClose={() => setShowMetaPanel(false)} key={indexContent.prompt_id} />
           )}
         </div>
@@ -1123,7 +1123,7 @@ export function EditorContent() {
           </div>
         </div>
             {showMetaPanel && indexContent && (
-          <MetadataPanel content={indexContent} onApply={applyMetadata}
+          <MetadataPanel content={indexContent} reviewer={reviewer} onApply={applyMetadata}
             onClose={() => setShowMetaPanel(false)} key={indexContent.prompt_id}/>
         )}
       </div>

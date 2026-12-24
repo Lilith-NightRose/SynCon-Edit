@@ -233,33 +233,46 @@ const uiSchema = {
 const widgets = { PrinciplesTags: PrinciplesTagsWidget }
 const fields = { ReviewScores: ReviewScoresField, GeneratorFld :GeneratorField }
 
-function approvalButton(reviewer, reviewerList): {
+function ApprovalButton({ reviewer, approvedBy }: {
   reviewer: string
-  reviewerList: Array<string>
-  if (reviewer = ""){
-    return {
-      <Button type="submit" className="flex-1 bg-gray-500 hover:bg-gray-500">Enter Reviewer Name</Button> //make disabled
-    }
+  approvedBy: string[]
+}) {
+  if (!reviewer.trim()) {
+    return (
+      <Button type="submit" disabled
+        className="flex-1 bg-gray-600 text-white/50 cursor-not-allowed">
+        Enter Reviewer Name
+      </Button>
+    )
   }
-  if (reviewer in reviewerList) {
-    return {
-      <Button type="submit" className="flex-1 bg-gray-500 hover:bg-gray-500">You have already approved!</Button> //make disabled
-    }
+  if (approvedBy.includes(reviewer.trim())) {
+    return (
+      <Button type="submit" disabled
+        className="flex-1 bg-gray-600 text-white/50 cursor-not-allowed">
+        Already Approved ({approvedBy.join(', ')})
+      </Button>
+    )
   }
-  else {
-    return{
-      <Button type="submit" className="flex-1 bg-green-500 hover:bg-green-400">Approve & Submit Metadata</Button>
-    }
-
-  }
+  return (
+    <Button type="submit"
+      className="flex-1 bg-green-500 hover:bg-green-400">
+      Approve & Submit Metadata
+    </Button>
+  )
 }
 
-export function MetadataPanel({ content, onApply, onClose }: {
+
+export function MetadataPanel({ content, onApply, onClose, reviewer }: {
   content: any
   onApply: (formData: any) => void
   onClose: () => void
+  reviewer: string
 }) {
   const [draft, setDraft] = useState<any>(content)
+  // who has approved this row so far: the review-stamp field (draft state,
+  // so approving then reopening this row reads as already-approved)
+  const approvedBy: string[] = [draft?.review?.human_review_completed_by]
+    .filter((x: any): x is string => typeof x === 'string' && x.length > 0)
   return (
     <div className="meta-panel h-full w-[420px] border-l border-white/10 bg-[#1a1a1a] flex flex-col">
       <style>{`
@@ -298,7 +311,7 @@ export function MetadataPanel({ content, onApply, onClose }: {
           liveValidate={false}
         >
           <div className="flex gap-2 pt-4">
-            {approvalButton(reviewer, draft.reviewerList)}
+            <ApprovalButton reviewer={reviewer} approvedBy={approvedBy} />
             <Button type="button" variant="outline" onClick={() => { setDraft(content); onClose() }}
               className="border-white/20">Discard</Button>
           </div>
