@@ -233,6 +233,27 @@ const uiSchema = {
 const widgets = { PrinciplesTags: PrinciplesTagsWidget }
 const fields = { ReviewScores: ReviewScoresField, GeneratorFld :GeneratorField }
 
+function approvalButton(reviewer, reviewerList): {
+  reviewer: string
+  reviewerList: Array<string>
+  if (reviewer = ""){
+    return {
+      <Button type="submit" className="flex-1 bg-gray-500 hover:bg-gray-500">Enter Reviewer Name</Button> //make disabled
+    }
+  }
+  if (reviewer in reviewerList) {
+    return {
+      <Button type="submit" className="flex-1 bg-gray-500 hover:bg-gray-500">You have already approved!</Button> //make disabled
+    }
+  }
+  else {
+    return{
+      <Button type="submit" className="flex-1 bg-green-500 hover:bg-green-400">Approve & Submit Metadata</Button>
+    }
+
+  }
+}
+
 export function MetadataPanel({ content, onApply, onClose }: {
   content: any
   onApply: (formData: any) => void
@@ -277,7 +298,7 @@ export function MetadataPanel({ content, onApply, onClose }: {
           liveValidate={false}
         >
           <div className="flex gap-2 pt-4">
-            <Button type="submit" className="flex-1 bg-green-500 hover:bg-green-400">Approve & Submit Metadata</Button>
+            {approvalButton(reviewer, draft.reviewerList)}
             <Button type="button" variant="outline" onClick={() => { setDraft(content); onClose() }}
               className="border-white/20">Discard</Button>
           </div>
