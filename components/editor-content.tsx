@@ -53,8 +53,11 @@ export function EditorContent() {
     const newData = [...jsonlData];
     newData[selectedIndex] = { ...newData[selectedIndex], ...formData, review };
     setJsonlData(newData);
-    setDirtyFields({ ...dirtyFields, [`row-${selectedIndex}-metadata`]: true });
-    setShowSaveButton(true);
+    // Apply commits immediately: backup written here, no pending-save state
+    const dataWithPreferences = newData.map((item, index) => ({
+      ...item, preference: preferences[index] || null
+    }));
+    localStorage.setItem('jsonlEditorBackup', stringifyJSONL(dataWithPreferences));
   };
 
 
@@ -182,7 +185,9 @@ export function EditorContent() {
   const handleSave = () => {
     // Editing the conversation itself makes the human a generator:
     // flip provenance to blend and add the reviewer to provenance_detail
-    if (reviewer.trim() && selectedIndex !== null) {
+    const conversationEdited = Object.keys(dirtyFields).some(
+      (k) => !/^row-\d+-metadata$/.test(k));
+    if (reviewer.trim() && conversationEdited && selectedIndex !== null) {
       const newData = [...jsonlData];
       const row = newData[selectedIndex];
       const author = { ...(row.author || {}) };
