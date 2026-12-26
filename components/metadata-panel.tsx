@@ -247,9 +247,9 @@ function ApprovalButton({ reviewer, approvedBy }: {
   }
   if (approvedBy.includes(reviewer.trim())) {
     return (
-      <Button type="submit" disabled
-        className="flex-1 bg-gray-600 text-white/50 cursor-not-allowed">
-        Already Approved ({approvedBy.join(', ')})
+      <Button type="submit"
+        className="flex-1 bg-blue-600 text-white">
+        Resubmit Approval
       </Button>
     )
   }
@@ -289,7 +289,7 @@ export function MetadataPanel({ content, onApply, onClose, reviewer }: {
         .meta-panel checkbox 
         .meta-panel legend { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.03em; padding: 0; }
         .meta-panel .checkbox label, .meta-panel .radio label { font-size: 13px; color: rgba(255,255,255,0.75); }
-        .meta-panel .checkbox input {margin-l: 10px}
+        .meta-panel .checkbox input {margin-right: 10px}
         .meta-panel .btn-info, .meta-panel .btn-add-item, .meta-panel .array-item-remove { font-size: 11px; }
         .meta-panel .array-item { align-items: center; }
       `}</style>
