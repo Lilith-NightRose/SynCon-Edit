@@ -329,6 +329,7 @@ export function MetadataPanel({ content, onApply, onClose, reviewer }: {
           }
           liveValidate={false}
           focusOnFirstError={false}
+          noHtml5Validate
         >
           <div className="flex gap-2 pt-4">
             <ApprovalButton reviewer={reviewer} approvedBy={approvedBy} />
