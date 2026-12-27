@@ -544,10 +544,12 @@ export function EditorContent() {
                                   size="icon"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    setPreferences(prev => ({
-                                      ...prev,
-                                      [index]: prev[index] === 'chosen' ? undefined : 'chosen'
-                                    }));
+                                    setPreferences(prev => {
+                                      const next = { ...prev };
+                                      if (next[index] === 'chosen') delete next[index];
+                                      else next[index] = 'chosen';
+                                      return next;
+                                    });
                                     // Mark as dirty and show save button when preference changes
                                     setDirtyFields(prev => ({...prev, [`pref_${index}`]: true}));
                                     setShowSaveButton(true);
@@ -566,10 +568,12 @@ export function EditorContent() {
                                   size="icon"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    setPreferences(prev => ({
-                                      ...prev,
-                                      [index]: prev[index] === 'rejected' ? undefined : 'rejected'
-                                    }));
+                                    setPreferences(prev => {
+                                      const next = { ...prev };
+                                      if (next[index] === 'rejected') delete next[index];
+                                      else next[index] = 'rejected';
+                                      return next;
+                                    });
                                     // Mark as dirty and show save button when preference changes
                                     setDirtyFields(prev => ({...prev, [`pref_${index}`]: true}));
                                     setShowSaveButton(true);
@@ -586,7 +590,11 @@ export function EditorContent() {
                               </div>
                             </div>
                             <p className="text-xs text-white/50 truncate">
-                              {Object.entries(item.messages.reduce((acc: Record<string, number>, m: any) => { acc[m.role] = (acc[m.role] || 0) + 1; return acc; }, {})).map(([r, n]: [string, number]) => `${n} ${r}`).join(' / ')}
+                              {(() => {
+                                const counts: Record<string, number> = item.messages.reduce(
+                                  (acc: Record<string, number>, m: any) => { acc[m.role] = (acc[m.role] || 0) + 1; return acc; }, {});
+                                return Object.entries(counts).map(([r, n]) => `${n} ${r}`).join(' / ');
+                              })()}
                               {item.messages.some((m: any) => m.role === 'system') && ' + system'}
                               {preferences[index] && ` • ${preferences[index]}`}
                             </p>
