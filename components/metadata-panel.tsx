@@ -310,6 +310,7 @@ export function MetadataPanel({ content, onApply, onClose, reviewer }: {
           onChange={(e: any) => setDraft(e.formData)}
           onSubmit={() => onApply(draft)}
           liveValidate={false}
+          focusOnFirstError={false}
         >
           <div className="flex gap-2 pt-4">
             <ApprovalButton reviewer={reviewer} approvedBy={approvedBy} />
