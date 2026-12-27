@@ -5,7 +5,7 @@
 // regenerate by copying after registry/format changes. Shape-static,
 // lifecycle-tolerant; values-linted by `syncon lint` downstream.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Form from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
 import schema from './schema.json'
@@ -262,13 +262,50 @@ function ApprovalButton({ reviewer, approvedBy }: {
 }
 
 
-export function MetadataPanel({ content, onApply, onClose, reviewer }: {
+export function MetadataPanel({ content, onApply, onClose, reviewer, formRevision }: {
   content: any
   onApply: (formData: any) => void
   onClose: () => void
   reviewer: string
+  formRevision: number
 }) {
   const [draft, setDraft] = useState<any>(content)
+
+  // external data changed (e.g. a save flipped provenance / appended a
+  // generator) WITHOUT remounting: merge those fields into the live draft
+  // so unsubmitted form edits survive. Form-owned card edits win by name.
+  useEffect(() => {
+    setDraft((prev: any) => {
+      if (!prev || !content) return prev
+      const src = content.author || {}
+      const prevAuthor = prev.author || {}
+      const union = (d: any = [], r: any = []) => {
+        const keyOf = (e: any) => (typeof e === 'string' ? e : e?.name)
+        const out: any[] = []
+        for (const e of r) {
+          const match = d.find((x: any) => keyOf(x) === keyOf(e))
+          out.push(match ?? e)   // draft's version wins (fresh card edits)
+        }
+        for (const e of d) {
+          if (!r.some((x: any) => keyOf(x) === keyOf(e))) out.push(e)
+        }
+        return out
+      }
+      const pd = prevAuthor.provenance_detail
+      const rpd = src.provenance_detail
+      let mergedPd: any = rpd
+      if (Array.isArray(pd) && Array.isArray(rpd)) mergedPd = union(pd, rpd)
+      else if (Array.isArray(pd)) mergedPd = union(pd, rpd ? [...(rpd.model || []), ...(rpd.operator || [])] : [])
+      else if (rpd && typeof rpd === 'object') mergedPd = {
+        ...(pd || {}),
+        model: union(pd?.model || [], rpd.model || []),
+        operator: union(pd?.operator || [], rpd.operator || []),
+      }
+      return { ...prev, author: { ...prevAuthor,
+        provenance: src.provenance ?? prevAuthor.provenance,
+        provenance_detail: mergedPd } }
+    })
+  }, [formRevision])
   const [submitErrors, setSubmitErrors] = useState<string[]>([])
   // who has approved this row so far: the review-stamp field (draft state,
   // so approving then reopening this row reads as already-approved)

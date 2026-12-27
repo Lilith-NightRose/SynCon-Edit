@@ -1111,7 +1111,8 @@ export function EditorContent() {
           reviewer={reviewer} 
           onApply={applyMetadata}
           onClose={() => setShowMetaPanel(false)} 
-          key={`${indexContent.prompt_id}-${formRevision}`}/>
+          key={`${selectedIndex}-${indexContent.prompt_id ?? 'new'}`}
+            formRevision={formRevision} />
         )}
       </div>
 
