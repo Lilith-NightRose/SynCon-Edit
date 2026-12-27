@@ -71,7 +71,21 @@ export function EditorContent() {
     if (reviewer.trim()){
       review.human_review_completed_by = reviewer.trim();
       const newData = [...jsonlData];
-      newData[selectedIndex] = { ...newData[selectedIndex], ...formData, review };
+      const row = newData[selectedIndex];
+      // the form is NOT authoritative for conversation-owned fields —
+      // formData is a panel-mount-time snapshot and its hidden widgets
+      // carry stale copies. These keys always come from the live row:
+      newData[selectedIndex] = {
+        ...row, ...formData, review,
+        messages: row.messages,
+        tools_required: row.tools_required,
+        generation_data: row.generation_data,
+        // provenance/flip state lives on the row (set by handleSave);
+        // the panel only displays it
+        author: { ...(formData.author || {}), provenance: row.author?.provenance },
+      };
+      if (row.author?.context !== undefined)
+        newData[selectedIndex].author.context = row.author.context;
       setJsonlData(newData);
       // Apply commits immediately: backup written here, no pending-save state
       const dataWithPreferences = newData.map((item, index) => ({
@@ -253,6 +267,9 @@ export function EditorContent() {
     
     setDirtyFields({});
     setShowSaveButton(false);
+    // refresh the metadata panel draft: the save may have changed
+    // provenance/provenance_detail outside the form's knowledge
+    setFormRevision((prev) => prev + 1);
   };
 
   const handleDownload = () => {
