@@ -972,7 +972,7 @@ export function EditorContent() {
                                       )}
                                     </div>
                                   )}
-                                  {!msg.think && roleStyle(msg.role).thinking && (
+                                  {msg.think === undefined && roleStyle(msg.role).thinking && (
                                     <Button
                                       variant="ghost"
                                       onClick={() => { handleThinkChange(msg.id, ''); setOpenThink(prev => ({ ...prev, [msg.id]: true })); }}
