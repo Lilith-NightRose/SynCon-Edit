@@ -54,11 +54,11 @@ export function EditorContent() {
 
   // Stylize Roles
   const roleStyle = (role: string) => {
-    if (role === 'system') return { bg: 'rgba(59, 130, 246, 0.1)', text: 'text-blue-400', Icon: Settings };
-    if (role === 'tool') return { bg: 'rgba(213, 30, 30, 0.1)', text: 'text-red-400', Icon: Wrench}
-    if (role === roleB) return { bg: 'rgba(197, 34, 181, 0.1)', text: 'text-pink-400', Icon: Bot };
-    if (role === roleA) return { bg: 'rgba(42, 189, 10, 0.1)', text: 'text-green-400', Icon: User };
-    return { bg: 'rgba(245, 158, 11, 0.1)', text: 'text-amber-400', Icon: MessageSquare };
+    if (role === 'system') return { bg: 'rgba(59, 130, 246, 0.1)', text: 'text-blue-400', Icon: Settings, thinking: false };
+    if (role === 'tool') return { bg: 'rgba(213, 30, 30, 0.1)', text: 'text-red-400', Icon: Wrench, thinking: false}
+    if (role === roleB) return { bg: 'rgba(197, 34, 181, 0.1)', text: 'text-pink-400', Icon: Bot, thinking: true };
+    if (role === roleA) return { bg: 'rgba(42, 189, 10, 0.1)', text: 'text-green-400', Icon: User, thinking: false };
+    return { bg: 'rgba(245, 158, 11, 0.1)', text: 'text-amber-400', Icon: MessageSquare, thinking: true };
   };
   const indexContent = selectedIndex !== null && jsonlData[selectedIndex] ? jsonlData[selectedIndex]: null;
   const [formRevision, setFormRevision] = useState(0);
