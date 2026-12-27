@@ -205,13 +205,16 @@ export function EditorContent() {
       const row = newData[selectedIndex];
       const author = { ...(row.author || {}) };
       if (author.provenance !== 'human') {
-        author.provenance = 'blend';
+        author.provenance = 'blend'; // New conversations handled through newHumanAuthor() factory
         const entry = { name: reviewer.trim(), notes: 'human edit' };
         const pd = author.provenance_detail;
         if (Array.isArray(pd)) {
+          // handle old-style array provenance details
           const names = pd.map((e: any) => (typeof e === 'string' ? e : e.name));
           if (!names.includes(entry.name)) author.provenance_detail = [...pd, entry];
-        } else {
+        } 
+        else {
+          // handle new-style dict provenance details
           const model = [...(pd?.model || [])];
           const names = model.map((e: any) => (typeof e === 'string' ? e : e.name));
           if (!names.includes(entry.name)) model.push(entry);
