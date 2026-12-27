@@ -323,10 +323,11 @@ export function MetadataPanel({ content, onApply, onClose, reviewer }: {
           fields={fields as any}
           onChange={(e: any) => setDraft(e.formData)}
           onSubmit={() => { setSubmitErrors([]); onApply(draft) }}
-          onError={(e: any) => setSubmitErrors(
-            (e as any).errors?.map((err: any) => err.message ?
-              `${err.message} — ${err.instancePath || err.stack}` : err.stack) || [])
-          }
+          onError={(e: any) => {
+            const errs = Array.isArray(e) ? e : (e?.errors || [])
+            setSubmitErrors(errs.map((err: any) =>
+              `${err.message ?? err.stack ?? 'invalid'}${err.instancePath ? ` — ${err.instancePath}` : ''}`))
+          }}
           liveValidate={false}
           focusOnFirstError={false}
           noHtml5Validate
