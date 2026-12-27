@@ -269,6 +269,7 @@ export function MetadataPanel({ content, onApply, onClose, reviewer }: {
   reviewer: string
 }) {
   const [draft, setDraft] = useState<any>(content)
+  const [submitErrors, setSubmitErrors] = useState<string[]>([])
   // who has approved this row so far: the review-stamp field (draft state,
   // so approving then reopening this row reads as already-approved)
   const approvedBy: string[] = [draft?.review?.human_review_completed_by]
@@ -299,6 +300,19 @@ export function MetadataPanel({ content, onApply, onClose, reviewer }: {
         <Button variant="ghost" size="icon" onClick={onClose}
           className="h-6 w-6 text-white/50 hover:text-white" title="Close metadata panel">✕</Button>
       </div>
+      {submitErrors.length > 0 && (
+        <div className="p-3 border-b border-red-500/30 bg-red-500/10 shrink-0">
+          <p className="text-xs font-semibold text-red-300 mb-1">
+            Row fails schema validation — Apply blocked
+          </p>
+          <ul className="text-[11px] font-mono text-red-200/80 space-y-0.5 max-h-32 overflow-y-auto">
+            {submitErrors.map((e, i) => <li key={i}>{e}</li>)}
+          </ul>
+          <p className="text-[10px] text-red-200/50 mt-1">
+            fields may be hidden; fix in the corpus or the conversation editor
+          </p>
+        </div>
+      )}
       <div className="flex-1 overflow-y-auto p-4">
         <Form
           schema={schema as any}
@@ -308,13 +322,17 @@ export function MetadataPanel({ content, onApply, onClose, reviewer }: {
           widgets={widgets}
           fields={fields as any}
           onChange={(e: any) => setDraft(e.formData)}
-          onSubmit={() => onApply(draft)}
+          onSubmit={() => { setSubmitErrors([]); onApply(draft) }}
+          onError={(e: any) => setSubmitErrors(
+            (e as any).errors?.map((err: any) => err.message ?
+              `${err.message} — ${err.instancePath || err.stack}` : err.stack) || [])
+          }
           liveValidate={false}
           focusOnFirstError={false}
         >
           <div className="flex gap-2 pt-4">
             <ApprovalButton reviewer={reviewer} approvedBy={approvedBy} />
-            <Button type="button" variant="outline" onClick={() => { setDraft(content); onClose() }}
+            <Button type="button" variant="outline" onClick={() => { setDraft(content); setSubmitErrors([]); onClose() }}
               className="border-white/20">Discard</Button>
           </div>
         </Form>
