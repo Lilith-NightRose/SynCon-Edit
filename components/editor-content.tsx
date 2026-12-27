@@ -12,7 +12,7 @@ import { parseJSONL, stringifyJSONL, extractSubject } from '../utils/jsonl'
 import { MetadataPanel } from './metadata-panel'
 import { UnrecognizedFormat } from './unrecognized-format'
 import { v4 as uuidv4 } from 'uuid'
-import { MessageSquare, Download, Upload, Save, ChevronRight, Bot, User, Settings, AlertTriangle, Home, Trash2, Plus, Settings2, ThumbsUp, ThumbsDown, FileDown, Wrench } from 'lucide-react'
+import { MessageSquare, Download, Upload, Save, ChevronRight, Bot, User, Settings, AlertTriangle, Home, Trash2, Plus, Settings2, ThumbsUp, ThumbsDown, FileDown, Brain, Wrench } from 'lucide-react'
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion'
 import { DragHandleDots2Icon } from '@radix-ui/react-icons'
 
@@ -30,6 +30,7 @@ export function EditorContent() {
   const [isUnrecognizedFormat, setIsUnrecognizedFormat] = useState(false);
   const [showSystemDialog, setShowSystemDialog] = useState(false);
   const [showMetaPanel, setShowMetaPanel] = useState(true);
+  const [openThink, setOpenThink] = useState<{[key: string]: boolean}>({});
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [systemMessage, setSystemMessage] = useState('');
   const [preferences, setPreferences] = useState<{[key: number]: 'chosen' | 'rejected'}>({});
@@ -177,6 +178,21 @@ export function EditorContent() {
       };
       reader.readAsText(file);
     }
+  };
+
+  const handleThinkChange = (messageId: string, think: string) => {
+    const newData = jsonlData.map(item => ({
+      ...item,
+      messages: item.messages.map((msg: any) => 
+        msg.id === messageId ? { ...msg, think } : msg
+      )
+    }));
+    setJsonlData(newData);
+    setDirtyFields(prev => ({
+      ...prev,
+      [messageId]: true
+    }));
+    setShowSaveButton(true);
   };
 
   const handleInputChange = (messageId: string, content: string) => {
@@ -933,6 +949,39 @@ export function EditorContent() {
                                       <Trash2 className="h-4 w-4" />
                                     </Button>
                                   </div>
+                                  {(msg.think !== undefined || openThink[msg.id]) && (
+                                    <div className="mb-2 rounded-lg border border-white/10 bg-[#151515]">
+                                      <button type="button"
+                                        onClick={() => setOpenThink(prev => ({ ...prev, [msg.id]: !prev[msg.id] }))}
+                                        className="flex items-center gap-1.5 w-full px-2 py-1 text-[11px] text-white/40 hover:text-white/70"
+                                        title="toggle thinking block"
+                                      >
+                                        <Brain className="w-3 h-3" />
+                                        thinking
+                                        {msg.think ? '' : ' (new)'}
+                                      </button>
+                                      {openThink[msg.id] && (
+                                        <Textarea
+                                          value={msg.think || ''}
+                                          onChange={(e) => handleThinkChange(msg.id, e.target.value)}
+                                          className={`w-full min-h-[100px] resize-y bg-transparent text-white/60 italic border-0 border-t border-white/10 rounded-none text-sm ${
+                                            dirtyFields[msg.id] ? 'text-amber-200/80' : ''
+                                          }`}
+                                          placeholder="reasoning (think block) — generator-written or hand-authored"
+                                        />
+                                      )}
+                                    </div>
+                                  )}
+                                  {!msg.think && (
+                                    <Button
+                                      variant="ghost"
+                                      onClick={() => { handleThinkChange(msg.id, ''); setOpenThink(prev => ({ ...prev, [msg.id]: true })); }}
+                                      className="h-6 px-2 text-[11px] text-white/30 hover:text-white/60 gap-1"
+                                      title="add a thinking block to this turn"
+                                    >
+                                      <Brain className="w-3 h-3" /> add thinking
+                                    </Button>
+                                  )}
                                   <Textarea
                                     value={msg.content}
                                     onChange={(e) => handleInputChange(msg.id, e.target.value)}
