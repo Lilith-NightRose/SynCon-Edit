@@ -222,6 +222,7 @@ export function EditorContent() {
       const author = { ...(row.author || {}) };
       if (author.provenance !== 'human') {
         author.provenance = 'blend'; // New conversations handled through newHumanAuthor() factory
+      }
         const entry = { name: reviewer.trim(), notes: 'human edit' };
         const pd = author.provenance_detail;
         if (Array.isArray(pd)) {
@@ -239,7 +240,7 @@ export function EditorContent() {
         }
         newData[selectedIndex] = { ...row, author };
         setJsonlData(newData);
-      }
+
     }
     // Create a backup of the current state including preferences
     const dataWithPreferences = jsonlData.map((item, index) => ({
