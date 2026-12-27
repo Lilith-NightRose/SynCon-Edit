@@ -273,6 +273,7 @@ export function MetadataPanel({ content, onApply, onClose, reviewer }: {
   // so approving then reopening this row reads as already-approved)
   const approvedBy: string[] = [draft?.review?.human_review_completed_by]
     .filter((x: any): x is string => typeof x === 'string' && x.length > 0)
+    console.log('MetadataPanel render:', { promptId: content?.prompt_id, review: draft?.review })
   return (
     <div className="meta-panel h-full w-[420px] border-l border-white/10 bg-[#1a1a1a] flex flex-col">
       <style>{`

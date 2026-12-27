@@ -34,6 +34,7 @@ export function EditorContent() {
   const [systemMessage, setSystemMessage] = useState('');
   const [preferences, setPreferences] = useState<{[key: number]: 'chosen' | 'rejected'}>({});
   const [showDPOWarning, setShowDPOWarning] = useState(false);
+
   // SynCon: editable turn-role names (used by add/insert/template buttons)
   const [roleA, setRoleA] = useState('user');
   const [roleB, setRoleB] = useState('assistant');
@@ -45,6 +46,7 @@ export function EditorContent() {
     return { bg: 'rgba(245, 158, 11, 0.1)', text: 'text-amber-400', Icon: MessageSquare };
   };
   const indexContent = selectedIndex !== null && jsonlData[selectedIndex] ? jsonlData[selectedIndex]: null;
+  const [formRevision, setFormRevision] = useState(0);
 
   const applyMetadata = (formData: any) => {
     if (selectedIndex === null) return;
@@ -61,6 +63,8 @@ export function EditorContent() {
         ...item, preference: preferences[index] || null
       }));
       localStorage.setItem('jsonlEditorBackup', stringifyJSONL(dataWithPreferences));
+      setFormRevision((prev) => prev + 1)
+
     } else {
       // Belt and suspenders. Apply should be disabled.
       alert("Please enter you reviewer name before approving/")
@@ -512,7 +516,7 @@ export function EditorContent() {
               className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/50 transition-colors"
             />
           </motion.div>
-        {/* Main content area (deprecated)
+        {
           <div className="flex-1 max-w-7xl overflow-auto">
             <div className="p-6">
               <Card className="border-amber-500/30 bg-[#1a1a1a]">
@@ -528,10 +532,14 @@ export function EditorContent() {
             </div>
                
           </div>
-          */}
+          }
           {showMetaPanel && indexContent && (
-          <MetadataPanel content={indexContent} reviewer={reviewer} onApply={applyMetadata}
-            onClose={() => setShowMetaPanel(false)} key={indexContent.prompt_id} />
+          <MetadataPanel 
+            content={indexContent} 
+            reviewer={reviewer} 
+            onApply={applyMetadata}
+            onClose={() => setShowMetaPanel(false)} 
+            key={`${indexContent.prompt_id}-${formRevision}`} />
           )}
         </div>
    
@@ -1123,8 +1131,12 @@ export function EditorContent() {
           </div>
         </div>
             {showMetaPanel && indexContent && (
-          <MetadataPanel content={indexContent} reviewer={reviewer} onApply={applyMetadata}
-            onClose={() => setShowMetaPanel(false)} key={indexContent.prompt_id}/>
+          <MetadataPanel 
+          content={indexContent} 
+          reviewer={reviewer} 
+          onApply={applyMetadata}
+          onClose={() => setShowMetaPanel(false)} 
+          key={`${indexContent.prompt_id}-${formRevision}`}/>
         )}
       </div>
 
