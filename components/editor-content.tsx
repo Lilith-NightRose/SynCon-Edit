@@ -967,7 +967,7 @@ export function EditorContent() {
                                           className={`w-full min-h-[100px] resize-y bg-transparent text-white/60 italic border-0 border-t border-white/10 rounded-none text-sm ${
                                             dirtyFields[msg.id] ? 'text-amber-200/80' : ''
                                           }`}
-                                          placeholder="reasoning (think block) — generator-written or hand-authored"
+                                          placeholder="Reasoning (think block)"
                                         />
                                       )}
                                     </div>
