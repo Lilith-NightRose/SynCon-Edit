@@ -949,7 +949,7 @@ export function EditorContent() {
                                       <Trash2 className="h-4 w-4" />
                                     </Button>
                                   </div>
-                                  {(msg.think !== undefined || openThink[msg.id]) && (
+                                  {roleStyle(msg.role).thinking && (msg.think !== undefined || openThink[msg.id]) && (
                                     <div className="mb-2 rounded-lg border border-white/10 bg-[#151515]">
                                       <button type="button"
                                         onClick={() => setOpenThink(prev => ({ ...prev, [msg.id]: !prev[msg.id] }))}
@@ -972,7 +972,7 @@ export function EditorContent() {
                                       )}
                                     </div>
                                   )}
-                                  {!msg.think && (
+                                  {!msg.think && roleStyle(msg.role).thinking && (
                                     <Button
                                       variant="ghost"
                                       onClick={() => { handleThinkChange(msg.id, ''); setOpenThink(prev => ({ ...prev, [msg.id]: true })); }}
