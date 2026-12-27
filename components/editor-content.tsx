@@ -50,6 +50,8 @@ export function EditorContent() {
     if (name.trim()) localStorage.setItem('constitutionReviewer', name.trim())
     else localStorage.removeItem('constitutionReviewer')
   }
+
+  // Stylize Roles
   const roleStyle = (role: string) => {
     if (role === 'system') return { bg: 'rgba(59, 130, 246, 0.1)', text: 'text-blue-400', Icon: Settings };
     if (role === 'tool') return { bg: 'rgba(213, 30, 30, 0.1)', text: 'text-red-400', Icon: Wrench}
