@@ -12,7 +12,7 @@ import { parseJSONL, stringifyJSONL, extractSubject } from '../utils/jsonl'
 import { MetadataPanel } from './metadata-panel'
 import { UnrecognizedFormat } from './unrecognized-format'
 import { v4 as uuidv4 } from 'uuid'
-import { MessageSquare, Download, Upload, Save, ChevronRight, Bot, User, Settings, AlertTriangle, Home, Trash2, Plus, Settings2, ThumbsUp, ThumbsDown, FileDown } from 'lucide-react'
+import { MessageSquare, Download, Upload, Save, ChevronRight, Bot, User, Settings, AlertTriangle, Home, Trash2, Plus, Settings2, ThumbsUp, ThumbsDown, FileDown, Wrench } from 'lucide-react'
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion'
 import { DragHandleDots2Icon } from '@radix-ui/react-icons'
 
@@ -38,11 +38,23 @@ export function EditorContent() {
   // SynCon: editable turn-role names (used by add/insert/template buttons)
   const [roleA, setRoleA] = useState('user');
   const [roleB, setRoleB] = useState('assistant');
+  
+  // Reviewer local storage (not cookies)
   const [reviewer, setReviewer] = useState('');
+  useEffect(() => {
+    const saved = localStorage.getItem('constitutionReviewer')
+    saved? setReviewer(saved) : setReviewer('')
+  }, [])
+  const changeReviewer = (name: string) => {
+    setReviewer(name)
+    if (name.trim()) localStorage.setItem('constitutionReviewer', name.trim())
+    else localStorage.removeItem('constitutionReviewer')
+  }
   const roleStyle = (role: string) => {
     if (role === 'system') return { bg: 'rgba(59, 130, 246, 0.1)', text: 'text-blue-400', Icon: Settings };
-    if (role === roleB) return { bg: 'rgba(34, 197, 94, 0.1)', text: 'text-green-400', Icon: Bot };
-    if (role === roleA) return { bg: 'rgba(107, 114, 128, 0.1)', text: 'text-gray-400', Icon: User };
+    if (role === 'tool') return { bg: 'rgba(213, 30, 30, 0.1)', text: 'text-red-400', Icon: Wrench}
+    if (role === roleB) return { bg: 'rgba(197, 34, 181, 0.1)', text: 'text-pink-400', Icon: Bot };
+    if (role === roleA) return { bg: 'rgba(42, 189, 10, 0.1)', text: 'text-green-400', Icon: User };
     return { bg: 'rgba(245, 158, 11, 0.1)', text: 'text-amber-400', Icon: MessageSquare };
   };
   const indexContent = selectedIndex !== null && jsonlData[selectedIndex] ? jsonlData[selectedIndex]: null;
@@ -500,8 +512,15 @@ export function EditorContent() {
             <div className="px-4 py-2 border-b border-white/10 items-center gap-2 text-xs">
               <div className='flex display-block items-center pb-2'>
                 <span className="text-white/50 whitespace-nowrap items-center pr-2">Reviewer: </span>
-                <Input value={reviewer} onChange={(e) => setReviewer(e.target.value)}
-                className="h-6 w-24 text-xs bg-white/5 border-white/20" aria-label="reviewer name" />
+                <Input value={reviewer} onChange={(e) => changeReviewer(e.target.value)}
+                className={`h-6 w-24 
+                           text-xs 
+                           ${!reviewer? 
+                            "bg-red-900 border-red-500" : // No reviewer: red box
+                            "bg-white/5 border-white/20"  // reviewer: normal box
+                            } 
+                           `}
+                aria-label="reviewer name" />
               </div>
               <div className='flex display-block items-center'>
                 <span className="text-white/50 whitespace-nowrap pr-1">Turn roles:</span>
