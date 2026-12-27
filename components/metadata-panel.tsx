@@ -301,9 +301,20 @@ export function MetadataPanel({ content, onApply, onClose, reviewer, formRevisio
         model: union(pd?.model || [], rpd.model || []),
         operator: union(pd?.operator || [], rpd.operator || []),
       }
-      return { ...prev, author: { ...prevAuthor,
-        provenance: src.provenance ?? prevAuthor.provenance,
-        provenance_detail: mergedPd } }
+      const rrev = content.review || {}
+      const mergedReview = {
+        ...(rrev || {}),
+        ...(prev.review || {}),
+        // the approval stamp is external (written by Apply); it must
+        // flow in so the ApprovalButton reflects it immediately
+        human_review_completed_by:
+          rrev.human_review_completed_by ?? prev.review?.human_review_completed_by,
+      }
+      return { ...prev,
+        author: { ...prevAuthor,
+          provenance: src.provenance ?? prevAuthor.provenance,
+          provenance_detail: mergedPd },
+        review: mergedReview }
     })
   }, [formRevision])
   const [submitErrors, setSubmitErrors] = useState<string[]>([])
