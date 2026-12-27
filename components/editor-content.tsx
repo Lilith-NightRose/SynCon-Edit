@@ -389,16 +389,19 @@ export function EditorContent() {
     setShowSaveButton(true);
   };
 
+  // every from-scratch row is human-authored: one factory, both paths
+  const newHumanAuthor = () => ({
+    provenance: 'human',
+    provenance_detail: {
+      model: [{ name: reviewer.trim() || 'human' }],
+      operator: [],
+    },
+    license: 'CC-BY-NC-ND 4.0',
+  });
+
   const handleAddConversation = () => {
     const newConversation = {
-      author: {
-        provenance: 'human',
-        provenance_detail: {
-          model: [{ name: reviewer.trim() || 'human' }],
-          operator: [],
-        },
-        license: 'CC-BY-NC-ND 4.0',
-      },
+      author: newHumanAuthor(),
       messages: [
         {
           id: uuidv4(),
@@ -719,6 +722,7 @@ export function EditorContent() {
                     variant="outline"
                     onClick={() => {
                       setJsonlData([{
+                        author: newHumanAuthor(),
                         messages: [
                           {
                             id: uuidv4(),
